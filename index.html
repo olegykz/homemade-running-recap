@@ -79,7 +79,7 @@ input[aria-invalid=true]{background:#ffe1da}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#play{display:none}}
 </style></head><body>
 <div class="app">
-<header class="head"><div class="top"><h1 data-t="title"></h1><div class="lang" role="group" aria-label="Language / Мова"><button id="lang-en" lang="en">EN</button><button id="lang-uk" lang="uk">УКР</button></div></div><p data-t="intro"></p><a class="repo" id="repo" target="_blank" rel="noopener" data-t="repo"></a></header>
+<header class="head"><div class="top"><h1 data-t="title"></h1><div class="lang" role="group" aria-label="Language / Мова"><button id="lang-en" lang="en">EN</button><button id="lang-uk" lang="uk">УКР</button></div></div><p data-t="intro"></p><a class="repo" id="repo" target="_blank" rel="noopener" data-t="repo"></a><p class="note" id="made" hidden></p></header>
 <main class="stage" id="cards"><ul class="deck" id="deck" tabindex="0"></ul>
 <div class="ctl"><button id="prev">←</button><button id="play"></button><output id="place"></output><button id="next">→</button></div>
 <ul class="chips" id="chips"></ul></main>
@@ -88,7 +88,7 @@ input[aria-invalid=true]{background:#ffe1da}
 <section class="drop" id="drop"><h2 data-t="fileTitle"></h2><p class="note" data-t="fileHow"></p><div class="file"><span id="file-label" data-t="fileBtn"></span><input type="file" id="file" aria-labelledby="file-label" multiple accept=".csv,.fit,.gz,.zip"></div><p class="note" id="file-status" role="status"></p><p class="note" data-t="fileSafe"></p></section>
 <div id="fields" style="display:contents"></div>
 <fieldset id="look"></fieldset>
-<p class="note" data-t="legal"></p>
+<p class="note" data-t="legal"></p><p class="note" id="counts" data-t="counts" hidden></p>
 </form></div>
 <nav class="bar"><a href="#cards" data-t="cards"></a><a href="#numbers" data-t="numbers"></a><a href="#look" data-t="look"></a></nav>
 <script src="cast.js"></script><script src="deck.js"></script><script src="back.js"></script><script src="texts.js"></script><script src="read.js"></script><script src="app.js"></script>

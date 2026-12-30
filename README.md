@@ -10,7 +10,7 @@ Put in your running year and get a deck of animated cards that makes fun of it. 
 
 - Every field is optional. A card without its number stays out of the deck.
 - The jokes follow the numbers. Pay for Strava and The Freeloader becomes The Sponsor.
-- Pick skin, hair, beard, shirt and shoes for the runner.
+- Pick a man or a woman, then skin, hair, beard, shirt and shoes. In Ukrainian the card names follow the choice.
 - Fill the form from a Strava archive, `activities.csv`, FIT files or a zip of FIT files.
 
 ## Your data
@@ -19,6 +19,10 @@ Files are read in the browser. The page has no server and sends nothing you ente
 GPS positions from FIT files are used in memory to measure two distances, then dropped.
 Your numbers are saved in the storage of your own browser.
 The font comes from Google Fonts.
+
+The page counts how many recaps were made. When you add three numbers of your own or load a file, it sends one +1 to
+[GoatCounter](https://www.goatcounter.com), once per browser. Your numbers and your name are not sent.
+The page also asks GoatCounter for the total. Local copies are not counted.
 
 ## Run it
 
@@ -42,7 +46,8 @@ python3 -m http.server 8000
 To add a card, draw a scene in `deck.js` and add an entry to `CARDS` in `texts.js`.
 A scene is a function of time over a 10 second loop.
 
-In a fork, change the two addresses at the top of `back.js`. The QR code follows them.
+In a fork, change the addresses at the top of `back.js`. The QR code follows them.
+Set `count` to your own GoatCounter address, or to an empty string to turn the counter off.
 
 `index.html?step=N&card=night&lang=uk` draws one frame, N/30 seconds into the loop. It is meant for making videos.
 
