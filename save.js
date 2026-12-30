@@ -29,20 +29,24 @@ const mp4=async(cards,lang,{tick,signal})=>{const conf=await config();if(!conf)t
  const set=build(cards,lang),css=await font(words(set)),[c,x]=canvas(),each=Deck.LOOP*FPS,total=set.length*each,frames=[];let desc,color,broken;
  const enc=new VideoEncoder({output:(k,meta)=>{const d=new Uint8Array(k.byteLength);k.copyTo(d);frames.push({d,key:k.type==='key',at:k.timestamp});const m=meta?.decoderConfig;if(m?.description){const s=m.description;desc=ArrayBuffer.isView(s)?new Uint8Array(s.buffer,s.byteOffset,s.byteLength):new Uint8Array(s);color=m.colorSpace}},error:e=>broken=e});
  enc.configure(conf);
+ // Some devices say they can encode and then never return a frame.
+ const until=async done=>{let n=frames.length,since=performance.now();while(!done()){await new Promise(r=>setTimeout(r,15));if(signal.aborted)throw new DOMException('','AbortError');if(broken)throw broken;
+  if(frames.length>n){n=frames.length;since=performance.now()}else if(performance.now()-since>12000)throw Object.assign(Error('stuck'),{stuck:true})}};
  try{const AHEAD=6,line=[];let next=0;const ask=()=>{const card=set[Math.floor(next/each)];card.draw(next%each/FPS);next++;const p=picture(card.svg,css);p.catch(()=>{});line.push(p)};
   await picture(set[0].svg,css);await new Promise(r=>setTimeout(r,150));
   for(let i=0;i<total;i++){while(next<total&&line.length<AHEAD)ask();const img=await line.shift();if(signal.aborted)throw new DOMException('','AbortError');if(broken)throw broken;
    x.drawImage(img,0,0,W,H);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(f,{keyFrame:i%(2*FPS)===0});f.close();
-   if(enc.encodeQueueSize>8)await new Promise(r=>enc.addEventListener('dequeue',r,{once:true}));
+   if(enc.encodeQueueSize>8)await until(()=>enc.encodeQueueSize<=8);
    if(i%5===0)tick(i/total)}
-  await enc.flush();if(broken)throw broken}finally{if(enc.state!=='closed')enc.close()}
+  let flushed=false;enc.flush().then(()=>flushed=true,e=>broken??=e);await until(()=>flushed)}finally{if(enc.state!=='closed')enc.close()}
  return new Blob(mux(frames,desc,color),{type:'video/mp4'})};
 
 // The smallest MP4 that phones accept: one H.264 track, the index first, one chunk per frame.
 const mux=(frames,desc,color)=>{const n=frames.length,SCALE=30000,STEP=SCALE/FPS,u32=(...v)=>v.flatMap(x=>[x>>>24&255,x>>>16&255,x>>>8&255,x&255]),u16=(...v)=>v.flatMap(x=>[x>>8&255,x&255]),str=s=>[...s].map(c=>c.charCodeAt(0)),zero=k=>Array(k).fill(0);
  const box=(name,...kids)=>{const b=kids.flat();return [...u32(b.length+8),...str(name),...b]},ONE=0x10000,unit=u32(ONE,0,0,0,ONE,0,0,0,0x40000000),long=n*STEP;
  const shift=frames.map((f,i)=>Math.round(f.at*SCALE/1e6)-i*STEP),P={bt709:1,smpte170m:6,bt470bg:5},M={rgb:0,bt709:1,bt470bg:5,smpte170m:6},R={bt709:1,smpte170m:6,'iec61966-2-1':13};
- const colr=color?.primaries?box('colr',str('nclx'),u16(P[color.primaries]??2,R[color.transfer]??2,M[color.matrix]??2),[color.fullRange?128:0]):[];
+ // H.264 from browsers has the normal video range. Safari reports the full range here, and white would turn grey.
+ const colr=color?.primaries?box('colr',str('nclx'),u16(P[color.primaries]??2,R[color.transfer]??2,M[color.matrix]??2),[0]):[];
  const avc1=box('avc1',zero(6),u16(1),zero(16),u16(W,H),u32(0x480000,0x480000,0),u16(1),zero(32),u16(24,0xffff),box('avcC',[...desc]),colr);
  const head=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41'));
  const moov=from=>{let at=from;const offs=frames.map(f=>{const o=at;at+=f.d.length;return o});
