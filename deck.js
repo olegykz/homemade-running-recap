@@ -30,17 +30,34 @@ const tree=(x,c,h=1)=>g(x,G,shape('M-4 0V-34H4V0Z','#9A6A45')+shape('M0-28C-24-2
 const house=(x,label)=>g(x,G,rect(-52,-78,104,78,'#FFF3DC')+shape('M-62-76L0-116L62-76Z',O)+rect(-14,-44,28,44,'#3B7A57',3)+`<circle cx="8" cy="-21" r="2.5" fill="${GOLD}"/>`+rect(-44,-60,22,22,'#BFE3F7',2)+rect(22,-60,22,22,'#BFE3F7',2)+rect(-26,-68,52,18,W,4,2)+T(0,-54.5,13,K,label,{w:900,max:46}));
 const digits=(x,y,s,hot)=>plate(x,y,78,34,'#1b1b20',9)+T(x+39,y+25,23,hot?GOLD:'#7CFFA6',s,{w:800,max:66});
 const heart='M0 6C-9 0-10-8-5-9C-2-10 0-7 0-5C0-7 2-10 5-9C10-8 9 0 0 6Z';
-const pigeon=(x,y,flap,peck=0)=>g(x,y,shape('M-16-6L-26-10L-24-3Z','#8C97AB',2)+shape('M-18-4C-14-14 0-16 8-12C10-20 20-20 21-13L27-11L21-9C20 0 6 4-4 2C-12 1-16 0-18-4Z','#A9B4C8',2)+`<circle cx="16.5" cy="-14" r="1.7" fill="${K}"/>`+g(-3,-9,shape('M-9 0C-4-8 6-6 9 1C3 5-6 5-9 0Z','#7F8AA0',2),`scale(1 ${n2(flap)})`)+`<path d="M-1 2V6M4 2V6" stroke="${O}" stroke-width="2"/>`,`rotate(${n2(peck)})`);
+const dab=(d,c)=>`<path d="${d}" fill="${c}"/>`,dot=(x,y,a,b,c,w=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"${w?` stroke="${K}" stroke-width="${w}"`:''}/>`;
+const pigeon=(x,y,flap,peck=0)=>g(x,y,shape('M-12-9L-33-8L-35-2L-13 2Z','#6F7E9C',1.9)+`<path d="M-15-3L-33-4" stroke="${K}" stroke-width="1.3"/>`
+ +`<path d="M-1 3V8M-4 8.5H3M7 3V8M4 8.5H11" fill="none" stroke="${K}" stroke-width="4.200" stroke-linecap="round"/><path d="M-1 3V8M-4 8.5H3M7 3V8M4 8.5H11" fill="none" stroke="#FF8A5C" stroke-width="1.800" stroke-linecap="round"/>`
+ +shape('M23-26L33-21.5Q29-17.500 22-18Z','#FFC24B',1.8)+shape('M-17-5C-16-15-5-18 3-19C4-29 10-34 17-33C25-32 28-25 25-18C23-12 24-3 15 2C6 7-13 6-17-5Z','#A9B6CF',2.1)
+ +dab('M-14-2C-4 4 10 2 21-9C21-4 19 0 14 1.500C6 5-10 5-14-2Z','#8997B4')+dab('M4.500-18C9-14 18-13 24-17C23-14 22.500-11 22-8C15-6 7-8 3.500-13Z','#4FAE93')+dab('M5-11.500C10-7 17-6 22-8.500L21-4C15-3 8-5 5-11.500Z','#9B7AC9')
+ +dab('M8-28C10-32 15-32.500 18-31.500C14-31 11-29 9.500-26Z','#D3DCEC')+dot(24.5,-25.5,2.6,2,W,1.3)+dot(18,-25,3.9,4.5,'#FF9A3D',1.5)+dot(18.8,-24.8,2.1,3,K)+dot(19.5,-26,.8,.9,W)+`<path d="M13.500-29.500L22-28.500" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`+dot(13,-20.5,2.8,1.6,'#F59671')
+ +g(5,-11,shape('M3 0C-3-6-16-3-27 8C-18 13-1 13 3 0Z','#7F8EAC',2)+`<path d="M-9-1.500L-12 10M-15 1.500L-18 9.500" stroke="#46536F" stroke-width="2.800" stroke-linecap="round"/>`,`scale(1 ${n2(flap)})`),`rotate(${n2(peck)})`);
 const bell=(x,y,s,flap)=>g(x,y,[-1,1].map(d=>g(d*5,-4,shape('M0 0C6-20 22-26 34-20C30-14 32-10 24-9C25-4 16-2 12-3C9 1 4 2 0 0Z',W,2),`scale(${d} ${n2(flap)})`)).join('')+rect(-20,-3,40,6,'#C7CBD6',2,2)+[-27,17].map(a=>rect(a,-11,10,22,'#3a3a46',3,2)).join(''),`scale(${s})`);
-const owl=(x,y,look,blink)=>g(x,y,shape('M-17 22C-22 0-20-18-17-27L-8-20H8L17-27C20-18 22 0 17 22C8 28-8 28-17 22Z','#9A6A45')+shape('M-10 20C-12 6-6 0 0 0C6 0 12 6 10 20C4 24-4 24-10 20Z','#E9CFA8',1.6)+[-8,8].map(d=>`<circle cx="${d}" cy="-9" r="7.5" fill="${GOLD}" stroke="${K}" stroke-width="2"/>`+(blink?`<path d="M${d-7}-9H${d+7}" stroke="${K}" stroke-width="3"/>`:`<circle cx="${n2(d+look*3.4)}" cy="-8" r="3.4" fill="${K}"/>`)).join('')+shape('M-3-4H3L0 2Z',O,1.6));
+const owl=(x,y,look,blink)=>g(x,y,shape('M-19 6C-22-8-21-19-21-31C-15-29-11-26-7-24.500C-3-26 3-26 7-24.500C11-26 15-29 21-31C21-19 22-8 19 6C18 18 10 23 0 23C-10 23-18 18-19 6Z','#B0794F',2.1)
+ +dab('M-19 7C-10 18 10 18 19.500 3C18.500 17 10 22 0 22C-10 22-17.500 17-19 7Z','#8A5838')+dab('M-19-28L-10-22L-18-17ZM19-28L10-22L18-17Z','#6F442B')+dot(0,11,10.5,10.5,'#F2D6A9')
+ +`<path d="M-7 8Q-4.500 11-2 8Q0 11 2 8Q4.500 11 7 8M-4.500 13.500Q-2 16.500 0 13.500Q2 16.500 4.500 13.500" fill="none" stroke="#BD8A58" stroke-width="1.700" stroke-linecap="round"/>`
+ +[-1,1].map(d=>g(0,0,shape('M17-1C25 5 24 17 14 20.500C11 13 12 4 17-1Z','#95623F',1.9),`scale(${d} 1)`)).join('')
+ +dab('M0-17C-5-24-19-22-18-10C-17 1-5 2 0-3.500C5 2 17 1 18-10C19-22 5-24 0-17Z','#F2D6A9')+dot(-13,1,3,1.7,'#F59671')+dot(13,1,3,1.7,'#F59671')
+ +[-8.5,8.5].map(d=>g(d,-10,blink?dot(0,0,7.6,7.8,'#B0794F',1.9)+`<path d="M-6 1.500Q0 5.500 6 1.500" fill="none" stroke="${K}" stroke-width="1.900" stroke-linecap="round"/>`
+  :dot(0,0,7.6,7.8,GOLD,1.9)+dot(look*2.6,1,3.5,4.6,K)+dot(look*2.6+1.2,-.7,1.2,1.3,W)+shape('M-7.500-1.800C-6-10.500 6-10.500 7.500-1.800Q0-4.300-7.500-1.800Z','#B0794F',1.7))).join('')
+ +shape('M-3.200-5.500Q0-7.500 3.200-5.500L0 2.500Z','#FF9A3D',1.6)
+ +[-6,6].map(d=>`<path d="M${d-3} 21V25M${d} 21.500V26M${d+3} 21V25" stroke="${K}" stroke-width="4" stroke-linecap="round"/><path d="M${d-3} 21V25M${d} 21.500V26M${d+3} 21V25" stroke="#FF9A3D" stroke-width="1.800" stroke-linecap="round"/>`).join(''),'scale(1.12)');
 
 // Card 5: runs until the watch says 5.00, then walks.
 const walk5=t=>ss((t-3)/.45)*(1-ss((t-8.3)/.6)),s5=track(t=>128-92*walk5(t)),p5=track(t=>1.2-.45*walk5(t)),k5=Math.round(p5.total)/p5.total;
-// Card 6: calm, one frozen beat, sprint, calm again.
-const froze=t=>ss((t-2.2)/.12)*(1-ss((t-2.95)/.12)),dash6=t=>ss((t-2.95)/.3)*(1-ss((t-8.7)/.7)),s6=track(t=>110*(1-froze(t))+230*dash6(t)),p6=track(t=>1.1*(1-froze(t))+1.3*dash6(t)),k6=Math.round(p6.total)/p6.total;
+// Card 6: calm, one frozen beat, then a sprint. Near the house the camera stops and the runner goes on, in through the open door.
+const froze=t=>ss((t-2.2)/.12)*(1-ss((t-2.95)/.12)),dash6=t=>ss((t-2.95)/.3),cam6=t=>ss((t-7.4)/.5),s6=track(t=>(110*(1-froze(t))+230*dash6(t))*(1-cam6(t))),h6=track(t=>340*cam6(t)),p6=track(t=>1.1*(1-froze(t))+1.3*dash6(t));
 // Card 9: bumps into the wall, pushes it at walking pace, then it falls over.
 const push9=t=>ss((t-2.35)/.3)*(1-ss((t-6.7)/.35)),s9=track(t=>128*(1-ss((t-2.2)/.12)*(1-ss((t-2.9)/.3)))-96*push9(t)*ss((t-2.9)/.3)),p9=track(t=>1.2*(1-ss((t-2.2)/.12)*(1-ss((t-2.9)/.3)))-.4*push9(t)*ss((t-2.9)/.3)),k9=Math.round(p9.total)/p9.total;
 
+// Card 13: the layers of the mountain, bottom to top: lower edge, upper edge, colour, shade. A part lands every second beat.
+const PEAK=[[262,232,'#5FB56A','#469653'],[232,204,'#8CC653','#6FA73B'],[204,178,'#C08A5A','#9C6B40'],[178,152,'#A9A6BD','#8784A0'],[152,116,'#fff','#CFE0F5']];
+const BEAT=.625;
 const scenes=[
 null,
 (t,x)=>sky('#F6B695')+hills(t*36,'#DCC8F3',W)+`<rect x="24" y="${G}" width="312" height="26" fill="#E58E66"/>`+g(350-Math.max(0,t-.5)*128,G,`<g stroke="${K}" stroke-width="2.5"><rect x="4" y="-92" width="9" height="92" fill="${W}"/><rect x="99" y="-92" width="9" height="92" fill="${W}"/><rect x="0" y="-36" width="112" height="13" fill="${W}"/><path d="M12-36L4-23H18L26-36ZM40-36L32-23H46L54-36ZM68-36L60-23H74L82-36ZM96-36L88-23H102L110-36Z" fill="${O}"/><rect x="-9" y="-98" width="132" height="36" rx="6" fill="${W}"/><path d="M9-81V-85a5.5 5.5 0 0 1 11 0V-81" fill="none"/><rect x="6" y="-81" width="17" height="12" rx="2.5" fill="${GOLD}"/></g>${T(73,-75,13,K,x.gate,{max:92})}`)+road(t*128,'#E58E66')+man(202.6,.68,t*1.2),
@@ -55,39 +72,60 @@ null,
 (t,x,uk)=>{const w=walk5(t),s=s5(t),L=s5.total,d=t<3?4.97+Math.min(2,Math.floor(t))/100:5+Math.max(0,Math.floor((t-4.6)/1.8))/100,ring=clamp((t-3)/.7);
  return sky('#DDF3E4')+hills(s/L*360,'#8FD3A5',W)+road(s,'#93CBA3',L/Math.round(L/53.33))+[0,1,2,3].map(i=>tree(380-mod(s,L/3)+(i-1)*L/3,'#3FA34D',1.05)).join('')+man(196,.68,p5(t)*k5,{walk:w,lean:9-6*w,armMix:w,arms:[[-48,42],[-48,42]],head:10*w},w>.5?dry:me)
  +(ring>0&&ring<1?`<rect x="${n2(250-14*ring)}" y="${n2(118-14*ring)}" width="${n2(78+28*ring)}" height="${n2(34+28*ring)}" rx="16" fill="none" stroke="${K}" stroke-width="3" opacity="${n2(1-ring)}"/>`:'')+digits(250,118,d.toFixed(2).replace('.',uk?',':'.'),t>=3&&t<4.6)},
-(t,x)=>{const s=s6(t),L=s6.total,f=froze(t),r=dash6(t),X=d=>206+mod(d-s+400,L)-400,hr=u=>{u=mod(u,10);return 25*ss((u-2.2)/2.2)*(1-ss((u-8.9)/1))+1.6*wave(u,1.5)},pts=[...Array(31)].map((_,i)=>`${i?'L':'M'}${n2(268+i*1.9)} ${n2(147-hr(t-3+i/10))}`).join('');
+(t,x)=>{const s=s6(t),L=s6.total,f=froze(t),r=dash6(t),run=r*(1-cam6(t)),px=200+h6(t),X=d=>206+d-s,hr=u=>{u=mod(u,10);return 25*ss((u-2.2)/2.2)*(1-ss((u-8.9)/1))+1.6*wave(u,1.5)},pts=[...Array(31)].map((_,i)=>`${i?'L':'M'}${n2(268+i*1.9)} ${n2(147-hr(t-3+i/10))}`).join('');
  const bush=d=>g(X(d),G,shape('M-34 0C-44-14-30-26-20-22C-16-38 10-38 14-24C28-30 42-12 32 0Z','#5FB56A')),cafe=g(X(L*.36),G,rect(-52,-86,104,86,'#FFF3DC')+shape('M-58-86H58L50-66H-50Z',O)+rect(-42,-54,40,30,'#BFE3F7',2)+rect(10,-54,30,54,'#6B4A7A',2)+plate(-42,-46,84,20,W,5)+T(0,-31,13,K,x.cafe,{w:900,max:78})),
  cabin=g(X(L*.62),G,rect(-25,-92,50,92,'#2F7DE1',3)+rect(-29,-99,58,10,W,4)+rect(-18,-80,36,80,'#5C9BEA',2)+`<path d="M-9-70H9M-9-65H9" stroke="${K}" stroke-width="2"/>`+plate(-40,-54,80,20,'#E23B2E',5)+T(0,-39,13,W,x.cabin,{w:900,max:74}));
- return sky('#FFE9B8')+hills(s/L*720,'#F7C66B',W)+road(s,'#EDB968',L/Math.round(L/53.33))+bush(L*.2)+bush(L*.49)+cafe+cabin+house(X(L*.85),x.home)
- +(r>.3?[0,1,2,3,4].map(i=>{const u=mod(t*2.4+i*.37,1);return `<path d="M${n2(170-u*110)} ${168+i*19}h${-22-i%3*12}" stroke="${K}" stroke-width="3" stroke-linecap="round" opacity="${n2(r*(1-u))}"/>`}).join(''):'')
- +man(200,.62,p6(t)*k6,{wide:t>2.2&&t<8.9,lean:9-7*f+9*r,head:-6*f-6*r,armMix:f,arms:[[-14,30],[14,60]]},t>2.6?me:dry)
- +plate(248,114,82,40,W,9)+g(259,134,`<path d="${heart}" fill="#E23B2E" stroke="${K}" stroke-width="1.6"/>`,`scale(${n2(.9+.18*Math.max(0,wave(t,r>.5?3:1.5)))})`)+`<path d="${pts}" fill="none" stroke="#E23B2E" stroke-width="3" stroke-linejoin="round"/>`},
+ // The house in two layers: the runner passes in front of the first and behind the second. x 0 is the middle of the door.
+ const hit=t<8.75?0:Math.exp((8.75-t)*7),shut=clamp((t-8.6)/.15)**2,busy=back2((t-9.375)/.2),hx=230+L-s+3*hit*wave(t,5),
+ homeBack=hx<440?g(hx,G,shape('M-68-104L-34-156H76L110-104Z',O)+rect(-54,-104,150,104,'#FFF3DC')+rect(-24,-100,48,100,'#4A2F45',2)):'',
+ homeFront=hx<440?g(hx,G,`<path d="M25.500-102.500H94.500V-1.500H25.500Z" fill="#FFF3DC"/><path d="M24-104H96V0M24-100V0" fill="none" stroke="${K}" stroke-width="2.5"/>`+plate(34,-92,52,20,W,5)+T(60,-77,13,K,x.home,{w:900,max:46})+rect(42,-54,36,28,'#BFE3F7',2)+`<path d="M60-54V-26" stroke="${K}" stroke-width="2"/>`
+  +(shut>0?rect(-24,-100,n2(48*shut),100,'#3B7A57',2)+(shut===1?`<circle cx="16" cy="-42" r="3" fill="${GOLD}" stroke="${K}" stroke-width="1.5"/>`:''):rect(-33,-100,9,100,'#3B7A57',2))
+  +(hit>.12?`<path d="M-34-70L-46-76M-34-48H-48M-34-26L-46-20" stroke="${K}" stroke-width="3" stroke-linecap="round" opacity="${n2(hit)}"/>`:'')
+  +(busy>0&&t>9.375?g(0,-58,plate(-40,-10,80,20,'#E23B2E',5)+T(0,5,13,W,x.cabin,{w:900,max:74}),`scale(${n2(busy)})`):'')):'';
+ const veil=clamp((t-9.75)/.25);
+ return sky('#FFE9B8')+hills(s/L*720,'#F7C66B',W)+road(s,'#EDB968')+bush(-70)+bush(L*.2)+bush(L*.49)+bush(L*.8)+cafe+cabin+homeBack
+ +(run>.3?[0,1,2,3,4].map(i=>{const u=mod(t*2.4+i*.37,1);return `<path d="M${n2(170-u*110)} ${168+i*19}h${-22-i%3*12}" stroke="${K}" stroke-width="3" stroke-linecap="round" opacity="${n2(run*(1-u))}"/>`}).join(''):'')
+ +(px<330?`<clipPath id="door"><rect x="0" y="0" width="${n2(Math.max(0,hx+24))}" height="640"/></clipPath><g clip-path="url(#door)">`+man(px,.62,p6(t),{wide:t>2.2,lean:9-7*f+9*r,head:-6*f-6*r,armMix:f,arms:[[-14,30],[14,60]]},t>2.6?me:dry)+'</g>':'')+homeFront
+ +plate(248,114,82,40,W,9)+g(259,134,`<path d="${heart}" fill="#E23B2E" stroke="${K}" stroke-width="1.6"/>`,`scale(${n2(.9+.18*Math.max(0,wave(t,r>.5&&t<8.75?3:1.5)))})`)+`<path d="${pts}" fill="none" stroke="#E23B2E" stroke-width="3" stroke-linejoin="round"/>`
+ +(veil>0?`<rect x="24" y="84" width="312" height="202" fill="#FFE9B8" opacity="${n2(veil)}"/>`:'')},
 (t,x)=>sky('#2A3780')+[[60,170],[120,190],[214,126],[318,132],[322,182],[150,118],[90,214],[270,200]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${n2(1.8+.7*wave(t,.6,i*.21))}" fill="${W}"/>`).join('')+`<circle cx="292" cy="140" r="20" fill="#FFF3C4" stroke="${K}" stroke-width="2.5"/><circle cx="285" cy="135" r="4" fill="#E9D58E"/><circle cx="299" cy="147" r="3" fill="#E9D58E"/>`+hills(t*36,'#48579F','#6C7BC4')+road(t*128,'#48579F')
- +[0,640].map(o=>{const c=mod(-t*128+470,640)-120+o-(o?1280:0);return g(c,0,shape(`M-7 ${G}V84H9V${G}Z`,'#6B4A3A')+shape('M-7 196C-30 190-46 194-62 190L-61 185C-46 187-28 182-7 180Z','#6B4A3A')+owl(-38,162,clamp((206-c+38)/70+.5)*2-1,mod(t,2.5)>2.35))}).join('')
+ +[0,640].map(o=>{const c=mod(-t*128+470,640)-120+o-(o?1280:0);return g(c,0,shape(`M-7 ${G}V84H9V${G}Z`,'#6B4A3A')+g(0,27,shape('M-7 196C-30 190-46 194-62 190L-61 185C-46 187-28 182-7 180Z','#6B4A3A')+owl(-38,159,clamp((206-c+38)/70+.5)*2-1,Math.abs(mod(t,5)-1.65)<.09)))}).join('')
  +man(206,.68,t*1.2),
 (t,x)=>{const fx=u=>372-mod(u,10)*57;
  return sky('#EFE3F0')+hills(300,'#D9A9C8',W)+road(0,'#D3A6C2')
  +[[0,0],[34,-17],[34,17],[68,-33],[68,33]].map(([a,b],i)=>bell(fx(t)+a,174+b*.72+3*wave(t,.5,i*.13),.78,.35+.75*wave(t,1.6,i*.17))).join('')+bell(fx(t)+128,204+5*wave(t,.7),.62,.3+.8*wave(t,3.2))
  +g(82,G,rect(-3,-50,6,50,'#9A6A45',0,2)+shape('M-48-60L-34-74H44V-46H-34Z',W)+T(3,-55,14,K,x.sign,{w:900,max:68}))
  +man(276,.68,.1,{still:1,lean:0,head:-16+4*wave(t,.1),armMix:1,arms:[[-4,6],[4,14]]},dry,-1)},
-(t,x)=>{const s=s9(t),L=s9.total,b=push9(t),fall=ss((t-6.5)/.55),px=201,front=px+44,wx=t<2.25?front+(s9(2.25)-s):t<6.55?front:front-(s-s9(6.55)),land=back2((t-3.4)/.4),fly=ss((t-6.6)/1.2),
+(t,x)=>{const s=s9(t),L=s9.total,b=push9(t),fall=ss((t-6.5)/.55),px=201,front=px+39,wx=t<2.25?front+(s9(2.25)-s):t<6.55?front:front-(s-s9(6.55)),land=back2((t-3.4)/.4),fly=ss((t-6.6)/1.2),
  wall=g(wx,G,`<g transform="rotate(${n2(90*fall)} 52 0)">`+rect(0,-118,52,118,'#C9573B',2)+[1,2,3,4,5,6,7].map(r=>`<path d="M0 ${-118+r*14.75}H52M${r%2?17:34} ${-118+r*14.75}v-14.75" stroke="${K}" stroke-width="1.6" fill="none"/>`).join('')+`<circle cx="26" cy="-80" r="19" fill="${W}" stroke="${K}" stroke-width="2.5"/>`+T(26,-73,20,K,'30',{w:900})+'</g>');
  const tower=o=>g(o,G,shape('M-3 0L-1.5-150H1.5L3 0Z','#B9C6D6',2)+`<circle cx="0" cy="-104" r="10" fill="#B9C6D6" stroke="${K}" stroke-width="2"/>`);
- const top=G-139+(b>.5?9:0)*b,hx=px+14+20*b;
+ const top=G-124+9*b,hx=px+9+17*b;
  return sky('#E3EBF3')+g(-mod(s/L*360,360),0,[120,480].map(tower).join(''))+hills(s/L*360,'#B9C6D6',W)+road(s,'#A9B7C6',L/Math.round(L/53.33))+wall
- +man(px,.68,p9(t)*k9,{walk:b,lean:9+12*b,armMix:b,arms:[[74,84],[66,92]],head:-8*b},b>.3?me:dry)
+ +man(px,.6,p9(t)*k9,{walk:b,lean:9+12*b,armMix:b,arms:[[74,84],[66,92]],head:-8*b},b>.3?me:dry)
  +(t>3&&t<8.2?pigeon(hx+(1-land)*90-fly*190,top-2-(1-land)*46-fly*70,t<3.8||t>6.55?.2+.9*wave(t,6):1,t>4.4&&t<6.4&&wave(t,1)>.6?14:0):'')},
 (t,x)=>sky('#DFF5C8')+hills(80,'#A9D98A',W)+road(t*16,'#A8CF86')+[0,1,2,3,4,5].map(i=>g(24+mod(i*80-t*16,480)-30,G,`<path d="M0 0V-13" stroke="#3FA34D" stroke-width="3"/><circle cx="0" cy="-16" r="5" fill="${i%2?'#FF8FB1':W}" stroke="${K}" stroke-width="1.8"/>`)).join('')
- +g(232+5*wave(t,.2),G-454*.6,`<g transform="scale(.6)"><g transform="translate(-178 0)">${snail({...me,body:'#F0C9A0',shell:'#C9742E',horn:K},mod(t,5)>4.7)}</g></g>`)+man(178-5*wave(t,.2),.68,t*1.8,{lean:16}),
+ +g(232+5*wave(t,.2),G-454*.6,`<g transform="scale(.6)"><g transform="translate(-178 0)">${snail({...me,body:'#F0C9A0',shell:'#D9803A'},mod(t,5)>4.7,'',2.5*wave(t,.4))}</g></g>`)+man(178-5*wave(t,.2),.68,t*1.8,{lean:16}),
 (t,x)=>{const u=ss((t-.3)/9.2),y=G+6-44*u,s=.66-.4*u,a=ss(t/.5)*(1-ss((t-9.3)/.5));
  return sky('#5A3047')+`<rect x="24" y="240" width="312" height="46" fill="#7A4258"/><path d="M24 240H336" stroke="${K}" stroke-width="2.5"/>`+shape('M136 240H252L300 288H88Z','#FFC98A',0)
  +`<g><rect x="136" y="112" width="116" height="128" fill="#FF9A76"/><circle cx="194" cy="${n2(192+4*wave(t,.1))}" r="27" fill="#FFE08A"/><path d="M136 206C160 194 180 204 200 200C220 194 236 200 252 196V240H136Z" fill="#E8755E"/><path d="M182 206H206L252 240H136Z" fill="#FFD9A8"/></g>`
  +rect(130,106,128,134,'none',3,6)+shape('M252 112L292 126V262L252 240Z','#C98A5E')+`<circle cx="260" cy="184" r="3.5" fill="${GOLD}" stroke="${K}" stroke-width="1.6"/>`
- +rect(50,176,44,5,'#C98A5E',1,2)+shape('M56 181v10M72 181v10M88 181v10','none',2)+`<g opacity="${n2(a)}">`+g(194-92*s,y-454*s,`<g transform="scale(${s.toFixed(4)})">${back(me,t)}</g>`)+'</g>'}];
+ +rect(50,176,44,5,'#C98A5E',1,2)+shape('M56 181v10M72 181v10M88 181v10','none',2)+`<g opacity="${n2(a)}">`+g(194-92*s,y-454*s,`<g transform="scale(${s.toFixed(4)})">${back(me,t)}</g>`)+'</g>'},
+// 12 is the back of the pack, drawn in back.js.
+null,
+(t,x)=>{const px=96,cx=240,pass=b=>px-128*(t-b*BEAT),half=y=>84*(y-116)/146,near=[...Array(12)].map((_,k)=>t-(2*k-1)*BEAT),hop=Math.max(0,...near.map(d=>1-(d/.34)**2));
+ const hump=(X,c)=>g(X,G,shape('M-23 0C-17-1-14-12 0-12C14-12 17-1 23 0Z',c,2.2));
+ // Each part of the mountain is a hump from the road: it comes loose behind the runner, flies over and lands a beat later.
+ const layer=(i,k)=>{const [y,top,c,d]=PEAK[i],a=half(y),b=half(top),h=y-top;return `<g transform="translate(${n2(k.x)} ${n2(k.y)}) scale(${n2(k.s)})">`+(i<4?[-.55,.05].map(u=>rect(b*u,-h-5,b*.5,7,c,1.5,2)).join('')+shape(`M${-a} 0L${-b} ${-h}H${b}L${a} 0Z`,c,2.4)+dab(`M${a-2} -1.3L${b-1} ${1.3-h}H${b*.35}L${a*.5} -1.3Z`,d):shape(`M${-a} 0L0 ${-h}L${a} 0L${a*.62} 6L${a*.3}-1L0 7L${-a*.34}-1L${-a*.66} 6Z`,c,2.4)+dab(`M2 ${5-h}L${a-3} 0L${a*.62} 4L${a*.32}-3L${a*.2} 1Z`,d))+'</g>'};
+ let land=-9;const fly=[],set=[],plain=[];PEAK.forEach(([y,,c],i)=>{const at=(2*i+1)*BEAT,u=(t-at-.17)/(BEAT-.17);if(u<=0)plain.push(hump(pass(2*i+1),c));else if(u>=1){land=Math.max(land,at+BEAT);set.push(layer(i,{x:cx,y,s:1}))}else fly.push(layer(i,{x:px-30+(cx-px+30)*ss(u)**1.3,y:G+(y-G)*u-104*Math.sin(Math.PI*u**.7),s:.24+.76*u*u}))});
+ for(const b of [-1,11,13,15,17,19])plain.push(hump(pass(b),PEAK[b>15?(b-17)/2:0][2]));
+ const hit=Math.exp((land-t)*9),sink=150*ss((t-9.3)/.6);
+ return sky('#E6E0FF')+[[40,130,1],[230,150,.8]].map(([a,b,k])=>g(mod(a-t*36+60,360)-20,b,shape('M-24 8C-34 8-33-6-22-5C-20-17-2-17 1-7C10-13 22-6 19 1C27 2 26 8 19 8Z',W,2),`scale(${k})`)).join('')
+ +`<g transform="translate(0 ${n2(sink)}) translate(0 ${G}) scale(${n2(1+.03*hit)} ${n2(1-.05*hit)}) translate(0 ${-G}) translate(${n2(-cx*.03*hit)} 0)">${set.join('')}</g>`+road(t*128,'#BDB2EE')+plain.join('')+man(px,.47,t*.8,{},me,1,G-9*hop)+fly.join('')
+ +(hit>.15&&land>0?`<path d="M${cx-96} 226L${cx-110} 220M${cx-94} 244H${cx-110}M${cx+92} 226L${cx+96} 224" stroke="${K}" stroke-width="3" stroke-linecap="round" opacity="${n2(hit)}"/>`:'')}];
 
 // col is the card, bg the page, zig the pattern, ink the text on the card.
 const skin=[null,
- {col:O,bg:'#DCC8F3',zig:'#CDB3EA'},{col:'#2F7DE1',bg:'#FFE08A',zig:'#FBD268'},{col:'#E8447A',bg:'#BFEBDD',zig:'#A6DFCD'},{col:'#0B8686',bg:'#F5D6C6',zig:'#EFC4AF'},{col:'#2F8F46',bg:'#F7E3A1',zig:'#F1D680'},{col:'#D93A2B',bg:'#BFE3F7',zig:'#A5D5F0'},{col:'#1F2A6B',bg:'#A9B8F5',zig:'#97A8EE'},{col:'#A2477F',bg:'#DCEB6B',zig:'#CBDD52'},{col:'#7E4630',bg:'#C9D8E6',zig:'#B6C9DB'},{col:'#3E8E41',bg:'#FFD0B0',zig:'#FBBF97'},{col:'#E0A400',bg:'#FFB489',zig:'#FFA474',ink:K}];
+ {col:O,bg:'#DCC8F3',zig:'#CDB3EA'},{col:'#2F7DE1',bg:'#FFE08A',zig:'#FBD268'},{col:'#E8447A',bg:'#BFEBDD',zig:'#A6DFCD'},{col:'#0B8686',bg:'#F5D6C6',zig:'#EFC4AF'},{col:'#2F8F46',bg:'#F7E3A1',zig:'#F1D680'},{col:'#D93A2B',bg:'#BFE3F7',zig:'#A5D5F0'},{col:'#1F2A6B',bg:'#A9B8F5',zig:'#97A8EE'},{col:'#A2477F',bg:'#DCEB6B',zig:'#CBDD52'},{col:'#7E4630',bg:'#C9D8E6',zig:'#B6C9DB'},{col:'#3E8E41',bg:'#FFD0B0',zig:'#FBBF97'},{col:'#E0A400',bg:'#FFB489',zig:'#FFA474',ink:K},null,{col:'#6A4BD6',bg:'#FFC9C4',zig:'#F9B5AF'}];
 const zigzag=(c)=>`<g fill="none" stroke="${c}" stroke-width="7">${[14,40,66,560,586,612,638].map(y=>`<path d="M-10 ${y}${[...Array(40)].map((_,i)=>`l10 ${i%2?12:-12}`).join('')}"/>`).join('')}</g>`;
 const spark=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${n2(s)})"><path d="M0-10C1.5-3 3-1.5 10 0C3 1.5 1.5 3 0 10C-1.5 3-3 1.5-10 0C-3-1.5-1.5-3 0-10Z" fill="${W}" stroke="${K}" stroke-width="${n2(1.6/Math.max(.2,s))}"/></g>`;
 const SPARKS=[[26,92,1.3],[338,150,1.1],[330,300,.9],[22,340,1],[338,492,1.4],[180,104,.7]];
@@ -127,6 +165,7 @@ const card=(svg,i,lang)=>{const D=DeckText[lang],x=D.cards[i],uk=lang==='uk',id=
  const win=svg.querySelector('[clip-path]'),top=svg.lastElementChild,foot=lines(180,522,17,K,x.foot,328,14.5,16);
  return t=>{const out=1-clamp((t-9.6)/.35),l=ease((t-6)/.5);win.innerHTML=scenes[i](t,x,uk);
   top.innerHTML=over(i,t,x)+sticker(30,129,x.rare,t,4.4,out)+sparkle(t,4.6,out)+`<g opacity="${n2(l*out)}" transform="translate(0 ${n2(8*(1-l))})">${foot}</g>`}};
+// still is the moment for a picture. On card 6 the runner is behind the door at 8.
 // Card numbers are fixed names. order is how the deck is shown.
-return {card,look,width:wide,kit:{T,rect,plate,zigzag,sparkle,sticker,man,wave,ss,me},order:[0,1,2,4,5,6,7,3,8,9,10,11],LOOP};
+return {card,look,still:i=>i===6?7.55:8,width:wide,kit:{T,rect,plate,zigzag,sparkle,sticker,man,wave,ss,me},order:[0,1,2,4,5,6,7,3,13,8,9,10,11],LOOP};
 })();

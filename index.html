@@ -33,6 +33,7 @@ button:disabled{opacity:.35;cursor:default}
 .deck::-webkit-scrollbar{display:none}
 .deck li{flex:none;width:var(--w);scroll-snap-align:center;opacity:.45;transition:opacity .25s}
 .deck li.on{opacity:1}
+.deck li.out{position:relative}.deck li.out svg{opacity:.3}.deck li.out::after{content:attr(data-out);position:absolute;inset:44% 12% auto;padding:12px;border:2.5px solid var(--k);border-radius:12px;background:var(--gold);color:var(--k);font-weight:800;text-align:center}
 .deck svg{display:block;width:100%;height:auto;border-radius:14px}
 .ctl{display:flex;gap:12px;justify-content:center;align-items:center}
 .ctl button{min-width:52px;box-shadow:none}
@@ -46,6 +47,7 @@ button:disabled{opacity:.35;cursor:default}
 .chips button{min-height:44px;padding:6px 12px;font-size:14px;font-weight:700;box-shadow:none;background:none;color:#fff;border:2px solid #7d7485}
 .chips .on{background:var(--gold);color:var(--k);border-color:var(--gold)}
 .chips .off{border-style:dashed;color:#cbc3d2}
+.chips .out{background:none;color:#cbc3d2;border-color:#7d7485;text-decoration:line-through 2px}
 .form{display:grid;gap:26px;padding-bottom:96px}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:14px}
 legend{margin-bottom:12px}
@@ -87,7 +89,7 @@ input[aria-invalid=true]{background:#ffe1da}
 <header class="head"><div class="top"><h1 data-t="title"></h1><div class="lang" role="group" aria-label="Language / Мова"><button id="lang-en" lang="en">EN</button><button id="lang-uk" lang="uk">УКР</button></div></div><p data-t="intro"></p><a class="repo" id="repo" target="_blank" rel="noopener" data-t="repo"></a><p class="note" id="made" hidden></p></header>
 <main class="stage" id="cards"><ul class="deck" id="deck" tabindex="0"></ul>
 <div class="ctl"><button id="prev">←</button><button id="play"></button><output id="place"></output><button id="next">→</button></div>
-<section class="save"><h2 data-t="saveTitle"></h2><div class="ctl"><button id="save-video" data-t="saveVideo"></button><button id="save-pic" data-t="savePic"></button><button id="save-all" data-t="saveAll"></button><button id="save-stop" data-t="stop" hidden></button></div><p class="note" id="save-status" role="status"></p></section>
+<section class="save"><h2 data-t="saveTitle"></h2><div class="ctl"><button id="save-video" data-t="saveVideo"></button><button id="save-pic" data-t="savePic"></button><button id="save-all" data-t="saveAll"></button><button id="skip" data-t="skip"></button><button id="save-stop" data-t="stop" hidden></button></div><p class="note" id="save-status" role="status"></p></section>
 <ul class="chips" id="chips"></ul></main>
 <form class="form" id="numbers" autocomplete="off">
 <fieldset id="who"></fieldset>

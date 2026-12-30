@@ -27,11 +27,11 @@ const stamp=s=>{const m=/(?:([a-z]{3})[a-z]*\.? (\d+)|(\d+) ([a-z]{3})[a-z]*\.?)
  let h=+m[6];if(m[9])h=h%12+(/p/i.test(m[9])?12:0);
  return new Date(Date.UTC(+m[5],mon,+(m[2]||m[3]),h,+m[7],+(m[8]||0)))};
 const csv=text=>{const [head,...rows]=table(text.replace(/^\uFEFF/,'')),find=n=>head.indexOf(n),num=s=>parseFloat(String(s||'').replace(/,/g,''))||0;
- const date=find('Activity Date'),type=find('Activity Type'),hr=find('Average Heart Rate'),file=find('Filename'),time=head.lastIndexOf('Moving Time')<0?find('Elapsed Time'):head.lastIndexOf('Moving Time');
+ const date=find('Activity Date'),type=find('Activity Type'),hr=find('Average Heart Rate'),up=find('Elevation Gain'),file=find('Filename'),time=head.lastIndexOf('Moving Time')<0?find('Elapsed Time'):head.lastIndexOf('Moving Time');
  // There can be two Distance columns: account units first, metres second. Metres are told by their size.
  const d1=find('Distance'),d2=head.lastIndexOf('Distance');
  if(date<0||type<0||d1<0)throw Error('csv');
- return rows.filter(r=>r.length>type).map(r=>({start:stamp(r[date]),run:/\brun\b/i.test(r[type]),lift:/weight training/i.test(r[type]),km:d2>d1&&num(r[d2])>50*num(r[d1])?num(r[d2])/1000:num(r[d1]),sec:num(r[time]),hr:hr<0?0:num(r[hr]),file:file<0?'':r[file]||''})).filter(a=>a.start)};
+ return rows.filter(r=>r.length>type).map(r=>({start:stamp(r[date]),run:/\brun\b/i.test(r[type]),lift:/weight training/i.test(r[type]),km:d2>d1&&num(r[d2])>50*num(r[d1])?num(r[d2])/1000:num(r[d1]),sec:num(r[time]),hr:hr<0?0:num(r[hr]),up:up<0?undefined:num(r[up]),file:file<0?'':r[file]||''})).filter(a=>a.start)};
 
 const RAD=Math.PI/2**31;
 const apart=(a,b)=>{const h=Math.sin((b[0]-a[0])/2)**2+Math.cos(a[0])*Math.cos(b[0])*Math.sin((b[1]-a[1])/2)**2;return 12742*Math.asin(Math.sqrt(h))};
@@ -53,11 +53,11 @@ const fit=u=>{
    if(t!==null)last=t;
    if(f.num===20){if(first===undefined&&t!==null)first=t;const m=val(5);if(m!==null&&t!==null){if(at30===undefined&&m>=3e6)at30=[t,m/1e5];tail=[t,m/1e5];pts.push([t,m/100])}
     const la=f.fs.find(a=>a[0]===0),lo=f.fs.find(a=>a[0]===1);if(la&&lo){const x=d.getInt32(p+la[1],f.le),y=d.getInt32(p+lo[1],f.le);if(x&&y&&x!==0x7fffffff&&y!==0x7fffffff)track.push([x*RAD,y*RAD])}}
-   else if(!got){got=true;Object.assign(S,{t:val(2)??t,sport:val(5),sub:val(6),sec:(val(8)??val(7)??0)/1000,km:(val(9)??0)/1e5,hr:val(16)??0})}}
+   else if(!got){got=true;Object.assign(S,{t:val(2)??t,sport:val(5),sub:val(6),sec:(val(8)??val(7)??0)/1000,km:(val(9)??0)/1e5,hr:val(16)??0,up:val(22)??undefined})}}
   else if(packed)last=last-(last&31)+(h&31)+((h&31)<(last&31)?32:0);
   p+=f.size}
  if(!got||S.t===null)return [];
- const a={start:new Date((S.t+631065600)*1000),run:S.sport===1,lift:S.sport===10||S.sub===20,km:S.km,sec:S.sec,hr:S.hr};
+ const a={start:new Date((S.t+631065600)*1000),run:S.sport===1,lift:S.sport===10||S.sub===20,km:S.km,sec:S.sec,hr:S.hr,up:S.up};
  if(a.run&&a.km>=42&&a.km<44&&at30&&tail[1]>at30[1]){a.p30=(at30[0]-first)/at30[1];a.pAfter=(tail[0]-at30[0])/(tail[1]-at30[1])}
  if(a.run&&track.length>1)a.track=track.filter((_,i)=>i%20===0||i===track.length-1);
  // A walk at 5.00: under 70% of the usual speed right after it, and still running just before.
@@ -74,9 +74,9 @@ const sum=(all,want)=>{
  const seen=new Set,list=all.filter(a=>{const k=+a.start+'|'+a.run+a.lift;return !seen.has(k)&&seen.add(k)}),year=yearOf(list,want);
  const of=y=>list.filter(a=>a.start.getFullYear()===y),runs=of(year).filter(a=>a.run),tot=(l,k)=>l.reduce((s,a)=>s+a[k],0),beat=runs.filter(a=>a.hr>0),prev=tot(of(year-1).filter(a=>a.run),'km');
  const race=runs.filter(a=>a.p30).sort((a,b)=>b.start-a.start)[0],train=runs.filter(a=>a.km<42&&(!race||a.start<race.start)),r1=x=>Math.round(x*10)/10,at=(n,f)=>runs.filter(a=>f(a[n])).length,hour=f=>runs.filter(a=>f(a.start.getHours())).length;
- const gps=runs.filter(a=>a.track).sort((a,b)=>a.start-b.start),way=home(gps),tens=runs.filter(a=>a.km>=10&&a.km<10.05);
+ const ups=runs.filter(a=>a.up>=0),gps=runs.filter(a=>a.track).sort((a,b)=>a.start-b.start),way=home(gps),tens=runs.filter(a=>a.km>=10&&a.km<10.05);
  return {found:runs.length,year,v:{year,runs:runs.length,km:r1(tot(runs,'km')),hours:r1(tot(runs,'sec')/3600),...prev?{prevKm:r1(prev)}:{},...beat.length?{hr:Math.round(beat.reduce((s,a)=>s+a.hr*a.sec,0)/tot(beat,'sec'))}:{},
-  after19:hour(h=>h>=19),noon:hour(h=>h<12),tens:tens.length,...tens.some(a=>a.walk5!==undefined)?{walks5:tens.filter(a=>a.walk5).length}:{},...gps.length?{gap:r1(way.gap),far:r1(way.far)}:{},nines:at('km',k=>k>=9.9&&k<10),strength:of(year).filter(a=>a.lift).length,
+  after19:hour(h=>h>=19),noon:hour(h=>h<12),tens:tens.length,...tens.some(a=>a.walk5!==undefined)?{walks5:tens.filter(a=>a.walk5).length}:{},...gps.length?{gap:r1(way.gap),far:r1(way.far)}:{},nines:at('km',k=>k>=9.9&&k<10),...ups.some(a=>a.up>=.5)?{climb:Math.round(tot(ups,'up')),climbTop:Math.round(Math.max(...ups.map(a=>a.up))),climbs:ups.filter(a=>a.up>=.5).length}:{},strength:of(year).filter(a=>a.lift).length,
   ...race?{p30:race.p30,pAfter:race.pAfter}:{},...train.length?{longest:r1(Math.max(...train.map(a=>a.km)))}:{}}}};
 
 const one=async(name,u)=>{if(/\.gz$/i.test(name)){u=await inflate(u,'gzip');name=name.slice(0,-3)}

@@ -9,7 +9,6 @@ const cyc=(k,p)=>{const n=k.length,x=((p%1)+1)%1*n,i=Math.floor(x),f=x-i,[a,b,c,
  return b+f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))/2};
 // Theme keys: ol outline colour, ow outline width, ln detail line colour, the rest are fills.
 const limb=(t,ps,w,c)=>{const d='M'+ps.map(pt).join('L');return `<path d="${d}" fill="none" stroke="${t.ol}" stroke-width="${w+2*t.ow}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`};
-const eye=(t,x,y,s,shut)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${t.eln||t.ln}" stroke-width="4.500">${shut?'<path d="M-20 0C-10 8 12 8 20 0"/>':`<path d="M-20 0C-10-12 12-12 20 0C10 9-8 9-20 0Z" fill="${t.white}"/><circle cx="5" cy="-2" r="6" fill="${t.eln||t.ln}" stroke="none"/>`}<path d="M-23-6C-10-19 12-19 24-6"/></g>`;
 // Shoe angle, and how far below the hip the lowest corner of the shoe is once the body lean L is applied.
 const LEAN=9,tilt=(a,k,L)=>-(a-k)*.8-L;
 const drop=([a,k],L)=>{const f=at(at([0,0],35,a),34,a-k),r=tilt(a,k,L)*Math.PI/180,l=L*Math.PI/180;
@@ -122,11 +121,25 @@ const back=(t,p)=>{const q=2*Math.PI*p,s=Math.sin(q),lift=[Math.max(0,s)*13,Math
 <path d="M74 372H110L112 398H94L92 390L90 398H72Z" fill="${t.shorts}"/>${t.woman?`<path d="M72 340C71 328 78 321 86 321H98C106 321 113 328 112 340L108 352H76Z" fill="${t.skin}"/><path d="M73 380C71 358 72 346 77 340Q83 334 83 321H88Q92 326 96 321H101Q101 334 107 340C112 346 113 358 111 380C99 384 85 384 73 380Z" fill="${t.shirt}"/><path d="M74 373Q92 377 110 373" fill="none" stroke="${t.band}" stroke-width="2.4"/>`:`<path d="M73 380C71 352 70 336 74 326C82 320 102 320 110 326C114 336 113 352 111 380C99 384 85 384 73 380Z" fill="${t.shirt}"/>`}
 <path d="M86 312H98V324H86Z" fill="${t.skin}"/><circle cx="69" cy="294" r="5" fill="${t.skin}"/><circle cx="115" cy="294" r="5" fill="${t.skin}"/>${t.woman&&t.shaved?`<path d="M70 292C66 258 118 258 114 292C115 ${t.long?'308 106 316 92 316C78 316 69 308':'318 110 322 92 322C74 322 69 318'} 70 292Z" fill="${t.hair}"/>`:`<path d="M69 292Q64 284 69 277Q68 268 78 268Q81 260 91 264Q99 257 106 265Q116 264 115 274Q122 283 115 293Q118 303 110 307Q107 316 98 314Q90 320 83 314Q74 314 73 306Q65 303 69 292Z" fill="${t.hair}"/>`}
 ${t.woman&&t.shaved?`<path d="M69 280C82 286 102 286 115 280V290C102 296 82 296 69 290Z" fill="${t.band}"/>${t.long?`<path d="M85 270Q78 288 ${(82+2*s).toFixed(1)} 312Q${(82+3*s).toFixed(1)} 334 ${(93+4*s).toFixed(1)} 350Q${(104+3*s).toFixed(1)} 332 ${(102+2*s).toFixed(1)} 312Q106 288 99 270Z" fill="${t.hair}"/><rect x="84" y="266" width="16" height="8" rx="3" fill="${t.band}"/>`:''}`:`${t.long?`<path d="M81 288H103C109 308 105 332 92 346C79 332 75 308 81 288Z" fill="${t.hair}"/>`:''}<path d="M90 290C86 ${(302+s).toFixed(1)} 82 306 ${(80+2*s).toFixed(1)} 314M94 290C98 302 100 306 ${(103+2*s).toFixed(1)} 312" fill="none" stroke="${t.band}" stroke-width="5"/><path d="M69 280C82 286 102 286 115 280V290C102 296 82 296 69 290Z" fill="${t.band}"/><circle cx="92" cy="292" r="5" fill="${t.band}"/>`}</g></g>`};
-const spiral=(()=>{let d='';for(let q=0;q<=5.2*Math.PI;q+=.25){const r=35-q*2.05;d+=(d?'L':'M')+pt([238-r*Math.cos(q+.6),412-r*Math.sin(q+.6)])}return d})();
-const snail=(t,shut,top='')=>`<g stroke="${t.ol}" stroke-width="${t.ow}" stroke-linecap="round" stroke-linejoin="round">
-<path d="M298 344L290 322M311 342L318 320" fill="none" stroke="${t.horn||t.ol}" stroke-width="4"/><circle cx="289" cy="319" r="5" fill="${t.body}"/><circle cx="319" cy="317" r="5" fill="${t.body}"/>
-<path d="M178 454C196 440 214 436 240 440C268 442 284 428 285 402C284 388 281 374 283 362C286 345 306 338 320 347C328 353 329 361 328 366L336 374L328 378C327 386 322 390 316 391C318 420 312 446 290 453C254 458 212 457 178 454Z" fill="${t.body}"/>
-<circle cx="238" cy="410" r="43" fill="${t.shell}"/><path d="${spiral}" fill="none" stroke="${t.ln}" stroke-width="3.500"/>
-${eye(t,309,363,.44,shut)}<path d="M312 381L323 380" fill="none" stroke="${t.eln||t.ln}" stroke-width="3"/>${top}</g>`;
+// The rival. It wears a sports headband too. sway tilts the eyes in degrees, shut closes them.
+const snail=(t,shut,top='',sway=0)=>{
+  const {body,shell,white}=t,dark=t.bodyShade||'#d99f6c',band=t.rival||'#2F7DE1'
+  const spiral=(()=>{let d='';for(let q=0;q<=4.3*Math.PI;q+=.2){const r=31-q*2.15;d+=(d?'L':'M')+pt([236-r*Math.cos(q-.5),408-r*Math.sin(q-.5)])}return d})()
+  const eyeball=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">`+oval(0,0,10,10.5,shut?body:white,2.3)+
+    (shut?shape('M-8 2Q0 7 8 2','none',2.3):oval(3.2,1.8,3.9,5.2,t.ln)+oval(4.4,-.3,1.4,1.5,white)+shape('M-9.6 -2.6C-8 -13 8 -13 9.8 -2.6Q0 -5.5 -9.6 -2.6Z',body,2))+'</g>'
+  const stalks=transform(`rotate(${sway.toFixed(2)} 306 372)`,
+    [[298,372,290,343],[315,371,319,341]].map(([x,y,X,Y])=>`<path d="M${x} ${y}L${X} ${Y}" fill="none" stroke="${t.ol}" stroke-width="10.5"/><path d="M${x} ${y}L${X} ${Y}" fill="none" stroke="${body}" stroke-width="5.6"/>`).join('')+eyeball(289,336,.95)+eyeball(320,333,1.05))
+  const foot=shape('M166 453C180 449 188 437 206 434L262 436C277 434 279 420 279 405C278 386 284 366 306 365C326 365 335 379 333 393C332 403 326 409 319 411C319 431 311 454 290 454Z',body)+
+    flat('M172 452C200 444 262 449 288 440C303 434 311 424 313 412L318 412C318 431 310 453 290 453Z',dark)
+  const house=oval(236,408,45,44,shell,2.6)+
+    `<path d="M196 392A42 41 0 0 0 268 434A52 50 0 0 1 196 392Z" fill="${t.shellShade||'#a3561d'}" stroke="none"/>`+
+    `<path d="M212 377A40 39 0 0 1 252 372A46 44 0 0 0 212 377Z" fill="${t.shellLight||'#f0a868'}" stroke="none"/>`+
+    `<path d="${spiral}" fill="none" stroke="${t.ol}" stroke-width="3.2"/>`
+  const ribbons=shape('M285 385Q272 375 262 379L266 383L263 388Q274 387 285 391Z',band,2)+shape('M285 387Q275 391 271 401L277 400L281 404Q283 396 288 391Z',band,2)
+  const sash=shape('M283 382Q305 367 333 383L334 392Q308 377 285 392Z',band,2.2)+flat('M288 383Q302 375 316 377Q302 377 290 386Z','#7db4f7')+oval(285,387,4,4.6,band,2)
+  const cheek=oval(312,397,5.5,3.2,'#f59671')
+  const mouth=shape('M321 402Q326 403 330 399','none',2.2)
+  return `<g stroke="${t.ol}" stroke-width="${t.ow}" stroke-linecap="round" stroke-linejoin="round">${stalks+foot+ribbons+house+sash+cheek+mouth+top}</g>`
+}
 return {runner,back,snail};
 })();

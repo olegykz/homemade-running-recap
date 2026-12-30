@@ -12,6 +12,7 @@ const formats=(lang,fem)=>{
   // Forms: [one, other] in English, [one, few, many, fraction] in Ukrainian.
   word:(n,forms)=>forms[uk?{one:0,few:1,many:2,other:3}[rules.uk.select(n)]:rules.en.select(n)==='one'?0:1],
   count:(n,forms)=>f.num(n)+NB+f.word(n,forms),
+  m:n=>`${f.num(n)}${NB}${uk?'м':'m'}`,
   pace:s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`,
   // Ukrainian persona names have two forms.
   g:(m,w)=>fem?w:m};
@@ -27,6 +28,9 @@ const extra=v=>Math.round((v.pAfter-v.p30)*12.195);
 // Yearly average speed against a garden snail, 0.05 km/h. lead is above 1 for the runner, below for the snail.
 const SNAIL=.05,pace=v=>{const real=v.km/((v.year?new Date(v.year,1,29).getMonth()===1:false)?8784:8760),shown=Math.round(real*100)/100,r=(shown||real)/SNAIL;return {shown,lead:r,times:round(r<1?1/r:r,10)}};
 const loose=v=>v.gap!==null&&v.km>0&&v.gap>v.km*.1;
+
+// More than half of the climb in one run.
+const lump=v=>v.climbTop>v.climb/2;
 
 const CARDS=[
 {id:'intro',scene:0,ask:'year',has:()=>true,
@@ -60,9 +64,9 @@ const CARDS=[
   rows:[v.tens>0&&['Забігів на 10 км',f.num(v.tens)],['Крок на 5,00 км',f.num(v.walks5)],v.tens>=v.walks5?['Без кроку',f.num(v.tens-v.walks5),v.tens>v.walks5?'свідків немає':'стабільність']:['Причина','так і треба']]})},
 
 {id:'sprinter',scene:6,ask:'sprints',has:v=>v.sprints>0,
- en:(v,f)=>({name:'The Emergency Sprinter',line:'Sudden speed. No reason on file.',rare:['URGENT','do not stop to chat'],foot:v.sprintsHome===0?'Home was too far.':'Runners know.',cafe:'CLOSED',cabin:'IN USE',home:'HOME',
+ en:(v,f)=>({name:'The Emergency Sprinter',line:'Sudden speed. No reason on file.',rare:['URGENT','do not stop to chat'],foot:v.sprintsHome===0?'Home was too far.':'Runners know.',cafe:'CLOSED',cabin:'IN USE',home:v.sprintsHome===0?'GYM':'HOME',
   rows:[['Unplanned sprints',f.num(v.sprints)],v.sprintsHome!==null&&['Towards home',f.num(v.sprintsHome)],['Heart rate and dignity','▲ rising','▼ falling']]}),
- uk:(v,f)=>({name:f.g('Терміновий спринтер','Термінова спринтерка'),line:'Раптове прискорення. Причину не вказано.',rare:['ТЕРМІНОВО','не зупиняти'],foot:v.sprintsHome===0?'Дім був задалеко.':'Бігуни зрозуміють.',cafe:'ЗАЧИНЕНО',cabin:'ЗАЙНЯТО',home:'ДІМ',
+ uk:(v,f)=>({name:f.g('Терміновий спринтер','Термінова спринтерка'),line:'Раптове прискорення. Причину не вказано.',rare:['ТЕРМІНОВО','не зупиняти'],foot:v.sprintsHome===0?'Дім був задалеко.':'Бігуни зрозуміють.',cafe:'ЗАЧИНЕНО',cabin:'ЗАЙНЯТО',home:v.sprintsHome===0?'ЗАЛ':'ДІМ',
   rows:[['Ривків без плану',f.num(v.sprints)],v.sprintsHome!==null&&['З них додому',f.num(v.sprintsHome)],['Пульс і гідність','▲ росте','▼ падає']]})},
 
 {id:'boomerang',scene:3,ask:'gap',has:v=>v.gap!==null||v.far>0,
@@ -78,6 +82,12 @@ const CARDS=[
  uk:(v,f)=>({name:'Нічна зміна',...owl(v)?{line:'До 19:00 майже не трапляється.',rare:['НІЧНИЙ ЗВІР','не годувати']}:{line:'Іноді трапляється й після 19:00.',rare:['ПІВСТАВКИ','а потім спати']},
   rows:[['Після 19:00',f.count(v.after19,['забіг','забіги','забігів','забігу'])],v.noon!==null&&['До полудня',f.count(v.noon,['забіг','забіги','забігів','забігу'])],share(v)!==null&&['Частка забігів',share(v)+'%',owl(v)?'решта випадково':'понаднормово']],
   foot:v.p30&&v.pAfter?'Марафон, на жаль, був не вночі.':'У сови є запитання.'})},
+
+{id:'mountain',scene:13,ask:'climb',has:v=>v.climb>0,
+ en:(v,f)=>({name:'The Mountain Maker',...lump(v)?{line:'One mountain. Most of it came in one box.',rare:['ALPINE','heavy delivery']}:v.climb<500?{line:'A small mountain. Still needed assembly.',rare:['ALPINE','from very close']}:{line:'One mountain. Assembly required.',rare:['ALPINE','if you add it up']},
+  rows:[v.climbs>0&&['Runs with a climb',f.num(v.climbs)],v.climbTop>0&&['Most in one run',f.m(v.climbTop)],['Whole mountain',f.m(v.climb),'no manual']],foot:v.climbs>0?`The summit came in ${f.count(v.climbs,['instalment','instalments'])}.`:'No screws left over.'}),
+ uk:(v,f)=>({name:f.g('Будівничий гір','Будівнича гір'),...lump(v)?{line:'Гора за рік. Більша частина одним рейсом.',rare:[f.g('ВИСОКОГІРНИЙ','ВИСОКОГІРНА'),'доставка важка']}:v.climb<500?{line:'Гора невелика. Але теж збірна.',rare:[f.g('ВИСОКОГІРНИЙ','ВИСОКОГІРНА'),'якщо зблизька']}:{line:'Гора за рік. Збери сам.',rare:[f.g('ВИСОКОГІРНИЙ','ВИСОКОГІРНА'),'якщо скласти']},
+  rows:[v.climbs>0&&['Забіги з набором',f.num(v.climbs)],v.climbTop>0&&['Макс. за забіг',f.m(v.climbTop)],['Уся гора',f.m(v.climb),'без інструкції']],foot:v.climbs>0?`Гора у розстрочку: ${f.count(v.climbs,['внесок','внески','внесків','внеску'])}.`:'Жодної зайвої деталі.'})},
 
 {id:'lifter',scene:8,ask:'strength',has:v=>v.strength!==null,
  en:(v,f)=>({sign:'SOUTH',...!v.strength?{name:'The Monday Lifter',line:'Strength training starts on Monday.',rare:['UPCOMING','any week now'],foot:'The dumbbells did not wait.'}

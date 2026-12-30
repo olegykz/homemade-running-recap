@@ -12,6 +12,7 @@ Put in your running year and get a deck of animated cards that makes fun of it. 
 - The jokes follow the numbers. Pay for Strava and The Freeloader becomes The Sponsor.
 - Pick a man or a woman, then skin, hair, beard, shirt and shoes. In Ukrainian the card names follow the choice.
 - Save a card as a picture or a 10 second MP4, or the whole deck as one video. All are 1080 x 1920, ready for Stories and Reels.
+- Leave out the cards you do not want in the deck video.
 - Fill the form from a Strava archive, `activities.csv`, FIT files or a zip of FIT files.
 
 ## Your data

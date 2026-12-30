@@ -3,10 +3,12 @@ window.Saver=(()=>{
 const W=1080,H=1920,FPS=30;
 // An SVG inside an image cannot see the fonts of the page, so the parts of the font that the cards use travel inside it.
 const fonts={};
-const font=async text=>{const css=await(await fetch(document.querySelector('link[href*="fonts.googleapis"]').href)).text(),used=[...new Set(text)].map(c=>c.codePointAt(0)),out={};
+// An error page must never pass for a font: the text would quietly change its look.
+const get=async(url,again=true)=>{const r=await fetch(url,again?{}:{cache:'reload'}).catch(()=>null);if(r?.ok&&!/html/.test(r.headers.get('content-type')))return r;if(again)return get(url,false);throw Error('no font')};
+const font=async text=>{const css=await(await get(document.querySelector('link[href*="fonts.googleapis"]').href)).text(),used=[...new Set(text)].map(c=>c.codePointAt(0)),out={};
  for(const [,face] of css.matchAll(/@font-face\s*{([^}]+)}/g)){const url=/url\((.+?)\)/.exec(face)[1],weight=/font-weight:\s*(\d+)/.exec(face)[1],range=/unicode-range:\s*([^;]+)/.exec(face)?.[1]||'U+0-10FFFF';
   const has=range.split(',').some(r=>{const [a,b=a]=r.trim().slice(2).split('-').map(x=>parseInt(x,16));return used.some(c=>c>=a&&c<=b)});if(!has)continue;
-  fonts[url]??=fetch(url).then(r=>r.blob()).then(b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)}));
+  fonts[url]??=get(url).then(r=>r.blob()).then(b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})).catch(e=>{delete fonts[url];throw e});
   (out[url]??={range,data:await fonts[url],w:[]}).w.push(+weight)}
  return Object.values(out).map(f=>`@font-face{font-family:Onest;font-weight:${Math.min(...f.w)} ${Math.max(...f.w)};src:url(${f.data});unicode-range:${f.range}}`).join('')+'text{font-family:Onest,sans-serif}'};
 

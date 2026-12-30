@@ -1,15 +1,15 @@
 // The form, the live deck and the saved draft. ?step=N&card=ID&lang=uk draws one card at N/30 seconds for a video renderer.
 {
-const $=i=>document.getElementById(i),KEY='homemade-recap-v1',STILL=8;
+const $=i=>document.getElementById(i),KEY='homemade-recap-v1';
 const UI={
 en:{title:'Homemade running recap',intro:'Put in your year, get a deck of cards that makes fun of it. Every field is optional.',madeUp:'These numbers are made up. Clear them and add yours.',clear:'Clear all',sample:'Show the sample',
  fileTitle:'Fill the form from a file',fileHow:'On the Strava site open Settings, My Account, Download your account, and request the archive. Then add the whole zip, or only activities.csv from it. FIT files from a watch work too, one by one or in a zip.',fileBtn:'Choose files',fileSafe:'Files stay on this device. GPS positions from FIT files are used only to measure two distances: from start to finish and the farthest from home. They are not shown, saved or sent. Start times use the time zone of this device.',
- repo:'Free and open source. Code on GitHub',who:'This changes the runner on every card. Hair, beard and colours can be changed under Look.',saveTitle:'Save for Stories and Reels',saveVideo:'Video of this card',savePic:'Picture',saveAll:'Whole deck, one video',stop:'Stop',making:p=>`Making the video: ${p}%. Keep this page open.`,wait:'Making the picture.',ready:'Ready. The file is in your downloads.',tap:'Ready.',share:'Save or share',changed:'The deck changed, so the video stopped. Start it again.',noVideo:'This browser cannot make MP4 video. Open the page in Chrome, Edge or Safari.',stuck:'This device did not make the video. Save the picture, or open the page on a computer.',failed:'That did not work. Check the internet connection and try again.',legal:'A parody made for fun. Not connected with Strava.',counts:'When you add your numbers, the page sends one +1 to a counter on GoatCounter. Your numbers and your name are not sent.',made:(n,f)=>`${f.count(n,['recap','recaps'])} taped together so far. Tape is running low.`,cards:'Cards',numbers:'Numbers',look:'Look',pause:'Pause',play:'Play',prev:'Previous card',next:'Next card',deck:'Cards',add:n=>`Add a number for ${n}`,badNum:'Use a number, like 812 or 3.2.',badPace:'Use minutes and seconds, like 5:20.',badYear:'Use a year, like 2026.',many:'This is more than the total.',
+ repo:'Free and open source. Code on GitHub',who:'This changes the runner on every card. Hair, beard and colours can be changed under Look.',saveTitle:'Save for Stories and Reels',saveVideo:'Video of this card',savePic:'Picture',saveAll:'Video of the deck',inAll:['card','cards'],skip:'Leave this card out',unskip:'Put this card back',out:'Not in the deck video',stop:'Stop',making:p=>`Making the video: ${p}%. Keep this page open.`,wait:'Making the picture.',ready:'Ready. The file is in your downloads.',tap:'Ready.',share:'Save or share',changed:'The deck changed, so the video stopped. Start it again.',noVideo:'This browser cannot make MP4 video. Open the page in Chrome, Edge or Safari.',stuck:'This device did not make the video. Save the picture, or open the page on a computer.',failed:'That did not work. Check the internet connection and try again.',legal:'A parody made for fun. Not connected with Strava.',counts:'When you add your numbers, the page sends one +1 to a counter on GoatCounter. Your numbers and your name are not sent.',made:(n,f)=>`${f.count(n,['recap','recaps'])} taped together so far. Tape is running low.`,cards:'Cards',numbers:'Numbers',look:'Look',pause:'Pause',play:'Play',prev:'Previous card',next:'Next card',deck:'Cards',add:n=>`Add a number for ${n}`,badNum:'Use a number, like 812 or 3.2.',badPace:'Use minutes and seconds, like 5:20.',badYear:'Use a year, like 2026.',many:'This is more than the total.',
  reading:(a,b)=>`Reading ${a} of ${b}`,none:'No runs found in these files.',found:(n,y,f)=>`Found ${f.count(n,['run','runs'])} in ${y}. The form is filled.`,bad:(n,f)=>` ${f.count(n,['file','files'])} could not be read.`,noSplits:' If you ran a marathon, add its pace by hand.',
  yes:'Yes',no:'No'},
 uk:{title:'Саморобний біговий рекап',intro:'Впишіть свій рік і отримайте колоду карток, яка з нього кепкує. Усі поля необов’язкові.',madeUp:'Ці числа вигадані. Очистіть їх і впишіть свої.',clear:'Очистити все',sample:'Показати приклад',
  fileTitle:'Заповнити з файлу',fileHow:'На сайті Strava відкрийте Settings, My Account, Download your account і замовте архів. Потім додайте весь zip або лише activities.csv з нього. Файли FIT з годинника теж підходять, окремо або в zip.',fileBtn:'Вибрати файли',fileSafe:'Файли лишаються на цьому пристрої. GPS-координати з FIT потрібні лише для двох відстаней: від старту до фінішу та найдалі від дому. Сторінка їх не показує, не зберігає й не надсилає. Час стартів рахується за часовим поясом пристрою.',
- repo:'Безкоштовно. Відкритий код на GitHub',who:'Змінює героя й назви карток: Халявник або Халявниця. Волосся, бороду й кольори можна поміняти в розділі «Вигляд».',saveTitle:'Зберегти для сторіз і Reels',saveVideo:'Відео цієї картки',savePic:'Картинка',saveAll:'Уся колода одним відео',stop:'Зупинити',making:p=>`Роблю відео: ${p}%. Не закривайте сторінку.`,wait:'Роблю картинку.',ready:'Готово. Файл у завантаженнях.',tap:'Готово.',share:'Зберегти або поділитися',changed:'Колода змінилась, тому відео зупинено. Запустіть ще раз.',noVideo:'Цей браузер не вміє робити MP4. Відкрийте сторінку в Chrome, Edge або Safari.',stuck:'Цей пристрій не впорався з відео. Збережіть картинку або відкрийте сторінку на комп’ютері.',failed:'Не вийшло. Перевірте інтернет і спробуйте ще раз.',legal:'Це пародія заради жарту. Зі Strava не пов’язана.',counts:'Коли ви додаєте свої числа, сторінка надсилає одне «+1» лічильнику GoatCounter. Ваші числа та ім’я не надсилаються.',made:(n,f)=>`Уже склеєно ${f.count(n,['рекап','рекапи','рекапів','рекапу'])}. Скотч закінчується.`,cards:'Картки',numbers:'Числа',look:'Вигляд',pause:'Пауза',play:'Грати',prev:'Попередня картка',next:'Наступна картка',deck:'Картки',add:n=>`Додати число для картки ${n}`,badNum:'Потрібне число, наприклад 812 або 3,2.',badPace:'Потрібні хвилини й секунди, наприклад 5:20.',badYear:'Потрібен рік, наприклад 2026.',many:'Це більше за загальну кількість.',
+ repo:'Безкоштовно. Відкритий код на GitHub',who:'Змінює героя й назви карток: Халявник або Халявниця. Волосся, бороду й кольори можна поміняти в розділі «Вигляд».',saveTitle:'Зберегти для сторіз і Reels',saveVideo:'Відео цієї картки',savePic:'Картинка',saveAll:'Відео колоди',inAll:['картка','картки','карток','картки'],skip:'Прибрати цю картку',unskip:'Повернути цю картку',out:'Не потрапить у відео колоди',stop:'Зупинити',making:p=>`Роблю відео: ${p}%. Не закривайте сторінку.`,wait:'Роблю картинку.',ready:'Готово. Файл у завантаженнях.',tap:'Готово.',share:'Зберегти або поділитися',changed:'Колода змінилась, тому відео зупинено. Запустіть ще раз.',noVideo:'Цей браузер не вміє робити MP4. Відкрийте сторінку в Chrome, Edge або Safari.',stuck:'Цей пристрій не впорався з відео. Збережіть картинку або відкрийте сторінку на комп’ютері.',failed:'Не вийшло. Перевірте інтернет і спробуйте ще раз.',legal:'Це пародія заради жарту. Зі Strava не пов’язана.',counts:'Коли ви додаєте свої числа, сторінка надсилає одне «+1» лічильнику GoatCounter. Ваші числа та ім’я не надсилаються.',made:(n,f)=>`Уже склеєно ${f.count(n,['рекап','рекапи','рекапів','рекапу'])}. Скотч закінчується.`,cards:'Картки',numbers:'Числа',look:'Вигляд',pause:'Пауза',play:'Грати',prev:'Попередня картка',next:'Наступна картка',deck:'Картки',add:n=>`Додати число для картки ${n}`,badNum:'Потрібне число, наприклад 812 або 3,2.',badPace:'Потрібні хвилини й секунди, наприклад 5:20.',badYear:'Потрібен рік, наприклад 2026.',many:'Це більше за загальну кількість.',
  reading:(a,b)=>`Читаю ${a} з ${b}`,none:'У цих файлах немає забігів.',found:(n,y,f)=>`Знайдено ${f.count(n,['забіг','забіги','забігів','забігу'])} за ${y} рік. Форму заповнено.`,bad:(n,f)=>` Не вдалося прочитати ${f.count(n,['файл','файли','файлів','файлу'])}.`,noSplits:' Якщо був марафон, впишіть його темп вручну.',
  yes:'Так',no:'Ні'}};
 // [id, kind, English label, Ukrainian label, made-up sample]
@@ -17,6 +17,7 @@ const GROUPS=[
 ['Pack','Пакетик',[['name','text','Name on the pack','Ім’я на пакетику','Robin'],['year','year','Year','Рік','2026']]],
 ['Totals','Разом',[['runs','num','Runs','Забігів','97'],['km','num','Distance, km','Дистанція, км','1086'],['hours','num','Hours','Годин','104'],['hr','num','Average heart rate','Середній пульс','149'],['prevKm','num','Distance last year, km','Торік, км','905'],['paid','num','Paid to Strava, $','Сплачено Strava, $','0']]],
 ['Habits','Звички',[['after19','num','Runs started after 19:00','Стартів після 19:00','61'],['noon','num','Runs started before noon','Стартів до полудня','4'],['tens','num','Runs of 10.0 km','Забігів по 10,0 км','23'],['nines','num','Runs of 9.9 km','Забігів по 9,9 км','0'],['walks5','num','10 km runs with a walk at 5.00','Десяток із кроком на 5,00 км','19'],['strength','num','Strength sessions','Силових тренувань','6']]],
+['Climbs','Підйоми',[['climb','num','Total climb, m','Набір висоти за рік, м','2140'],['climbTop','num','Most climb in one run, m','Найбільше за один забіг, м','96'],['climbs','num','Runs with a climb','Забігів із набором','88']]],
 ['The way home','Дорога додому',[['gap','num','From start to finish, all runs added up, km','Від старту до фінішу, сума за всі забіги, км','3.2'],['far','num','Farthest from home, km','Найдалі від дому, км','11.4'],['sprints','num','Sudden sprints, no questions asked','Раптових ривків, без зайвих питань','5'],['sprintsHome','num','Of those, towards home','З них у бік дому','4']]],
 ['Marathon, if you ran one','Марафон, якщо був',[['p30','pace','Pace to km 30','Темп до 30-го км','5:20'],['pAfter','pace','Pace after km 30','Темп після 30-го','6:31'],['longest','num','Longest training run, km','Найдовше тренування, км','27']]]];
 const FIELDS=GROUPS.flatMap(g=>g[2]),SAMPLE=Object.fromEntries(FIELDS.map(f=>[f[0],f[4]]));
@@ -31,7 +32,7 @@ const LOOKS=[
 const START={lang:/^uk/i.test(navigator.language)?'uk':'en',v:{...SAMPLE},look:{skin:'#F3BE98',hair:'#8f5a33',long:0,beard:0,shirt:'#ffffff',shoe:'#2F7DE1',fem:0,back:1}};
 // A saved draft that is still the untouched sample also gets the sample values of newer fields.
 const clean=s=>s?.v&&Object.keys(s.v).every(k=>s.v[k]===SAMPLE[k])?clean({...s,v:null}):({lang:s?.lang==='uk'?'uk':s?.lang==='en'?'en':START.lang,v:Object.fromEntries(FIELDS.map(([id])=>[id,String((s?.v||START.v)[id]??'')])),
- look:Object.fromEntries(LOOKS.map(([id,,,o])=>[id,o.includes(s?.look?.[id])?s.look[id]:START.look[id]]))});
+ off:Recap.CARDS.map(c=>c.id).filter(id=>s?.off?.includes?.(id)),look:Object.fromEntries(LOOKS.map(([id,,,o])=>[id,o.includes(s?.look?.[id])?s.look[id]:START.look[id]]))});
 const query=new URLSearchParams(location.search),step=query.get('step'),slow=matchMedia('(prefers-reduced-motion: reduce)');
 let S,on=[],live=[],cur=0,began=performance.now(),paused=false,held=0,seen=true;
 
@@ -43,8 +44,8 @@ const parse=(kind,raw,lang)=>{const s=raw.trim();if(!s)return {n:null};
  const t=s.replace(/[\s\u00a0\u202f]/g,'').replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.');
  return /^\d{1,6}(\.\d+)?$/.test(t)?{n:+t}:{n:null,err:'badNum'}};
 const values=()=>{const v={},err={};for(const [id,kind] of FIELDS){const r=parse(kind,S.v[id],S.lang);v[id]=r.n;if(r.err)err[id]=r.err}
- for(const id of ['runs','after19','noon','tens','nines','strength','walks5','sprints','sprintsHome'])if(v[id]!==null)v[id]=Math.round(v[id]);
- for(const [id,all] of [['after19','runs'],['noon','runs'],['tens','runs'],['nines','runs'],['walks5','tens'],['sprintsHome','sprints']])if(v[all]!==null&&v[id]>v[all])err[id]='many';
+ for(const id of ['runs','after19','noon','tens','nines','strength','walks5','sprints','sprintsHome','climb','climbTop','climbs'])if(v[id]!==null)v[id]=Math.round(v[id]);
+ for(const [id,all] of [['after19','runs'],['noon','runs'],['tens','runs'],['nines','runs'],['walks5','tens'],['sprintsHome','sprints'],['climbTop','climb'],['climbs','runs']])if(v[all]!==null&&v[id]>v[all])err[id]='many';
  // The name sticker is 132 units wide and its letters stay at 13 or more.
  if(v.name){let n=v.name;while(n.length>1&&Deck.width(n.toUpperCase(),13,900)>128)n=n.slice(0,-1).trim();v.name=n}
  v.back=S.look.back;return {v,err}};
@@ -58,11 +59,11 @@ const own=()=>{const {v}=values();return FIELDS.filter(([id])=>!['name','year','
 const theme=()=>{const l=S.look,dark=['#2b2b33'].includes(l.shoe);return {woman:l.fem,skin:l.skin,hair:l.hair,long:l.long,shaved:!l.beard,shirt:l.shirt,shoe:l.shoe,stripe:dark?'#fff':'#111'}};
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const now=()=>slow.matches?STILL:paused?held:(performance.now()-began)/1000%Deck.LOOP;
+const now=()=>slow.matches?Deck.still(live[cur]?.scene):paused?held:(performance.now()-began)/1000%Deck.LOOP;
 const go=(i,smooth=true)=>{const c=live[i];if(c)$('deck').scrollTo({left:c.li.offsetLeft-($('deck').clientWidth-c.li.offsetWidth)/2,behavior:smooth&&!slow.matches?'smooth':'instant'})};
-const mark=()=>{live.forEach((c,i)=>c.li.classList.toggle('on',i===cur));$('place').textContent=live.length?`${cur+1} / ${live.length}`:'';$('prev').disabled=cur<=0;$('next').disabled=cur>=live.length-1;
- document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===live[cur]?.id))};
-const pick=i=>{if(i===cur||!live[i])return;live[cur]?.draw(STILL);cur=i;began=performance.now();held=0;mark();live[cur].draw(now())};
+const mark=()=>{const t=UI[S.lang],out=id=>step===null&&S.off.includes(id);live.forEach((c,i)=>{c.li.classList.toggle('on',i===cur);c.li.classList.toggle('out',out(c.id));c.li.dataset.out=t.out});ready();$('place').textContent=live.length?`${cur+1} / ${live.length}`:'';$('prev').disabled=cur<=0;$('next').disabled=cur>=live.length-1;
+ document.querySelectorAll('#chips button').forEach(b=>{b.setAttribute('aria-current',b.dataset.id===live[cur]?.id);if(b.className==='off')return;const o=out(b.dataset.id);b.classList.toggle('out',o);if(o)b.setAttribute('aria-label',`${b.textContent}. ${t.out}`);else b.removeAttribute('aria-label')})};
+const pick=i=>{if(i===cur||!live[i])return;live[cur]?.draw(Deck.still(live[cur].scene));cur=i;began=performance.now();held=0;mark();live[cur].draw(now())};
 
 // Redraws every card. Cards keep their place when the set of cards stays the same.
 const deal=()=>{const {v,err}=values(),t=UI[S.lang],was=live[cur]?.id;Deck.look(theme());faces();if(job){job.abort();job=null;saved(t.changed)}on=Recap.make(v,S.lang,S.look.fem);
@@ -70,7 +71,7 @@ const deal=()=>{const {v,err}=values(),t=UI[S.lang],was=live[cur]?.id;Deck.look(
  if(cards.map(c=>c.id).join()!==live.map(c=>c.id).join()){
   live=cards.map(c=>{const li=document.createElement('li'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');li.append(svg);return {id:c.id,scene:c.scene,make:c.draw||Deck.card,li,svg}});
   $('deck').replaceChildren(...live.map(c=>c.li));cur=Math.max(0,live.findIndex(c=>c.id===was));requestAnimationFrame(()=>go(cur,false))}
- live.forEach((c,i)=>{c.draw=c.make(c.svg,c.scene,S.lang);c.draw(step!==null?+step/30:i===cur?now():STILL)});
+ live.forEach((c,i)=>{c.draw=c.make(c.svg,c.scene,S.lang);c.draw(step!==null?+step/30:i===cur?now():Deck.still(c.scene))});
  const D=DeckText[S.lang].cards,ids=on.map(c=>c.id);
  $('chips').replaceChildren(...Recap.CARDS.map(c=>{const li=document.createElement('li'),b=document.createElement('button'),yes=ids.includes(c.id),name=yes?D[c.scene].name:c[S.lang]({...Recap.demo},Recap.formats(S.lang,S.look.fem)).name;
   b.type='button';b.dataset.id=c.id;b.className=yes?'on':'off';b.textContent=c.id==='intro'?(S.lang==='uk'?'Пакетик':'The pack'):c.id==='back'?(yes?'':'+ ')+(S.lang==='uk'?'Зворот':'The back'):yes?name:'+ '+name;if(!yes)b.setAttribute('aria-label',t.add(name));
@@ -94,14 +95,17 @@ const form=()=>{const uk=S.lang==='uk',t=UI[S.lang];document.documentElement.lan
 const faces=()=>{for(const o of [0,1])$('face-'+o).innerHTML=`<svg viewBox="26 232 132 116" aria-hidden="true">${Cast.runner({...Deck.kit.me,...theme(),drop:0,woman:o,long:o,shaved:o===1||!S.look.beard},.1,{still:1,lean:0})}</svg>`};
 // Saving. On a phone the finished file waits for a tap, because sharing needs a fresh one.
 let job=null;
-const saved=(s,...more)=>{$('save-status').replaceChildren(s,...more);const busy=!!job;for(const id of ['save-video','save-pic','save-all'])$(id).disabled=busy;$('save-stop').hidden=!busy};
+const picked=()=>live.filter(c=>!S.off.includes(c.id));
+const ready=()=>{const t=UI[S.lang],n=picked().length;for(const id of ['save-video','save-pic','save-all','skip'])$(id).disabled=!!job||id==='save-all'&&!n;$('save-stop').hidden=!job;
+ $('save-all').textContent=`${t.saveAll}: ${Recap.formats(S.lang).count(n,t.inAll)}`;$('skip').textContent=S.off.includes(live[cur]?.id)?t.unskip:t.skip};
+const saved=(s,...more)=>{$('save-status').replaceChildren(s,...more);ready()};
 const hand=(blob,name)=>{const t=UI[S.lang],file=new File([blob],name,{type:blob.type});job=null;
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))return saved(t.tap+' ',el('button',{type:'button',textContent:t.share,onclick:()=>navigator.share({files:[file]}).catch(()=>{})}));
  const url=URL.createObjectURL(blob),a=el('a',{href:url,download:name,textContent:name});saved(t.ready+' ',a);a.click();setTimeout(()=>URL.revokeObjectURL(url),6e5)};
 const keep=async kind=>{const t=UI[S.lang],card=live[cur];if(job||!card)return;const mine=job=new AbortController(),name=id=>`recap${S.v.year.trim()?'-'+S.v.year.trim().replace(/\D/g,''):''}-${id}`;saved(kind==='pic'?t.wait:t.making(0));
- try{if(kind==='pic'){const b=await Saver.png(card,S.lang,STILL);if(job===mine)hand(b,name(card.id)+'.png');return}
+ try{if(kind==='pic'){const b=await Saver.png(card,S.lang,Deck.still(card.scene));if(job===mine)hand(b,name(card.id)+'.png');return}
   if(!await Saver.video()){job=null;return saved(t.noVideo)}
-  const b=await Saver.mp4(kind==='all'?live:[card],S.lang,{signal:mine.signal,tick:p=>job===mine&&saved(t.making(Math.round(p*100)))});if(job===mine)hand(b,name(kind==='all'?'deck':card.id)+'.mp4')
+  const b=await Saver.mp4(kind==='all'?picked():[card],S.lang,{signal:mine.signal,tick:p=>job===mine&&saved(t.making(Math.round(p*100)))});if(job===mine)hand(b,name(kind==='all'?'deck':card.id)+'.mp4')
  }catch(e){if(job===mine){job=null;saved(e.name==='AbortError'?'':e.stuck?t.stuck:t.failed)}}};
 const say=s=>$('file-status').textContent=s;
 
@@ -124,11 +128,11 @@ const boot=data=>{let kept=data?.v?data:null;if(!kept)try{kept=JSON.parse(localS
 
 $('numbers').addEventListener('submit',e=>e.preventDefault());
 $('fields').addEventListener('input',e=>{S.v[e.target.id]=e.target.value;save();deal();if(own())count()});
-$('fields').addEventListener('focusin',e=>{const c=Recap.CARDS.find(c=>c.ask===e.target.id)?.id||{name:'intro',prevKm:'boomerang',far:'boomerang',sprintsHome:'sprinter',noon:'night',nines:'rounder',pAfter:'wall',longest:'wall',hours:'ending',hr:'ending'}[e.target.id],i=live.findIndex(x=>x.id===c);if(i>=0)go(i)});
+$('fields').addEventListener('focusin',e=>{const c=Recap.CARDS.find(c=>c.ask===e.target.id)?.id||{name:'intro',prevKm:'boomerang',far:'boomerang',sprintsHome:'sprinter',climbTop:'mountain',climbs:'mountain',noon:'night',nines:'rounder',pAfter:'wall',longest:'wall',hours:'ending',hr:'ending'}[e.target.id],i=live.findIndex(x=>x.id===c);if(i>=0)go(i)});
 for(const l of ['en','uk'])$('lang-'+l).onclick=()=>{S.lang=l;save();form();deal()};
 $('clear').onclick=()=>{for(const k in S.v)S.v[k]='';say('');save();form();deal()};
 $('sample').onclick=()=>{S.v={...SAMPLE};say('');save();form();deal()};
-$('save-video').onclick=()=>keep('video');$('save-pic').onclick=()=>keep('pic');$('save-all').onclick=()=>keep('all');$('save-stop').onclick=()=>{job?.abort();job=null;saved('')};
+$('save-video').onclick=()=>keep('video');$('save-pic').onclick=()=>keep('pic');$('save-all').onclick=()=>keep('all');$('skip').onclick=()=>{const id=live[cur]?.id;if(!id)return;S.off=S.off.includes(id)?S.off.filter(x=>x!==id):[...S.off,id];saved('');save();mark()};$('save-stop').onclick=()=>{job?.abort();job=null;saved('')};
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 $('play').onclick=()=>{if(paused)began=performance.now()-held*1000;else held=now();paused=!paused;$('play').textContent=UI[S.lang][paused?'play':'pause']};
 $('deck').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(cur+d)}});
