@@ -77,7 +77,7 @@ const CARDS=[
   foot:v.p30&&v.pAfter?'The marathon refused to start at 20:30.':'The owl has questions.'}),
  uk:(v,f)=>({name:'Нічна зміна',...owl(v)?{line:'До 19:00 майже не трапляється.',rare:['НІЧНИЙ ЗВІР','не годувати']}:{line:'Іноді трапляється й після 19:00.',rare:['ПІВСТАВКИ','а потім спати']},
   rows:[['Після 19:00',f.count(v.after19,['забіг','забіги','забігів','забігу'])],v.noon!==null&&['До полудня',f.count(v.noon,['забіг','забіги','забігів','забігу'])],share(v)!==null&&['Частка забігів',share(v)+'%',owl(v)?'решта випадково':'понаднормово']],
-  foot:v.p30&&v.pAfter?'Марафон о 20:30 стартувати відмовився.':'У сови є запитання.'})},
+  foot:v.p30&&v.pAfter?'Марафон, на жаль, був не вночі.':'У сови є запитання.'})},
 
 {id:'lifter',scene:8,ask:'strength',has:v=>v.strength!==null,
  en:(v,f)=>({sign:'SOUTH',...!v.strength?{name:'The Monday Lifter',line:'Strength training starts on Monday.',rare:['UPCOMING','any week now'],foot:'The dumbbells did not wait.'}

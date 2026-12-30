@@ -91,7 +91,7 @@ const form=()=>{const uk=S.lang==='uk',t=UI[S.lang];document.documentElement.lan
    const l=el('label',{className:word?'t':''},word,input);if(!word)l.style.background=o;return l})))}));
  const [,a,b,,en,ua]=LOOKS[0];$('who').replaceChildren(el('legend',{textContent:uk?b:a}),el('div',{className:'who',role:'radiogroup','aria-label':uk?b:a},...[0,1].map(o=>el('label',{},el('input',{type:'radio',name:'fem',id:'fem-'+o,checked:S.look.fem===o,onchange:()=>{S.look.fem=S.look.long=o;if(o)S.look.beard=0;save();form();$('fem-'+o).focus();deal()}}),el('span',{className:'face',id:'face-'+o}),(uk?ua:en)[o]))),el('p',{className:'note',textContent:t.who}))};
 // Both portraits wear the chosen colours, so only the difference between them shows.
-const faces=()=>{for(const o of [0,1])$('face-'+o).innerHTML=`<svg viewBox="26 238 132 116" aria-hidden="true">${Cast.runner({...Deck.kit.me,...theme(),drop:0,long:o,shaved:o===1||!S.look.beard},.1,{still:1,lean:0})}</svg>`};
+const faces=()=>{for(const o of [0,1])$('face-'+o).innerHTML=`<svg viewBox="26 232 132 116" aria-hidden="true">${Cast.runner({...Deck.kit.me,...theme(),drop:0,long:o,shaved:o===1||!S.look.beard},.1,{still:1,lean:0})}</svg>`};
 // Saving. On a phone the finished file waits for a tap, because sharing needs a fresh one.
 let job=null;
 const saved=(s,...more)=>{$('save-status').replaceChildren(s,...more);const busy=!!job;for(const id of ['save-video','save-pic','save-all'])$(id).disabled=busy;$('save-stop').hidden=!busy};

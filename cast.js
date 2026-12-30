@@ -14,40 +14,92 @@ const eye=(t,x,y,s,shut)=>`<g transform="translate(${x} ${y}) scale(${s})" fill=
 const LEAN=9,tilt=(a,k,L)=>-(a-k)*.8-L;
 const drop=([a,k],L)=>{const f=at(at([0,0],35,a),34,a-k),r=tilt(a,k,L)*Math.PI/180,l=L*Math.PI/180;
  return Math.max(...[[-13,11],[33,11],[33,2]].map(([x,y])=>{const X=f[0]+x*Math.cos(r)-y*Math.sin(r),Y=f[1]+x*Math.sin(r)+y*Math.cos(r);return X*Math.sin(l)+Y*Math.cos(l)}))};
-const leg=(t,[a,k],L)=>{const h=[0,0],n=at(h,35,a),f=at(n,34,a-k);
- return limb(t,[h,n,f],8,t.skin)+`<g transform="translate(${pt(f)}) rotate(${tilt(a,k,L).toFixed(1)}) scale(1.2)"><path d="M-9-8C-3-10 4-10 8-7C13-2 20-1 25 1C29 4 28 8 25 9H-9C-11 4-11-3-9-8Z" fill="${t.shoe}"/><path d="M4-6L-1 5M9.500-4.500L4.500 5M15-2L10 5" fill="none" stroke="${t.stripe}" stroke-width="2.600" stroke-linecap="butt"/></g>`};
-const arm=(t,[a,b],watch)=>{const s=[9,-48],e=at(s,24,a),w=at(e,23,b);
- return limb(t,[s,e,w],6.5,t.skin)+limb(t,[s,at(s,12,a)],9,t.shirt)+(watch?`<rect transform="translate(${pt(at(e,16,b))}) rotate(${88-b})" x="-5" y="-7" width="10" height="14" rx="3" fill="${t.watch}"/>`:'')};
 // Height of the body: a bounce, held up when a shoe would sink into the ground. Averaged over nearby moments to stay smooth.
 const WTHIGH=[24,6,-20,10],WKNEE=[4,8,20,50],mix=(a,b,w)=>a+(b-a)*w;
 const legAt=(p,o,side)=>[mix(mix(cyc(THIGH,p),cyc(WTHIGH,p),o.walk),6*side,o.still),mix(mix(cyc(KNEE,p),cyc(WKNEE,p),o.walk),4,o.still)];
 const rise=(p,o)=>Math.min(-2+4*Math.cos(4*Math.PI*p)*(1-o.still),71-Math.max(drop(legAt(p,o,1),o.lean),drop(legAt(p+.5,o,-1),o.lean)));
+
+// Shades follow the chosen colours. tint("#fff","#000",.2) is a light grey.
+const tint=(a,b,k)=>{const n=h=>{const x=h.length<5?h.slice(1).replace(/./g,"$&$&"):h.slice(1);return [0,2,4].map(i=>parseInt(x.slice(i,i+2),16))},A=n(a),B=n(b);return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,"0")).join("")};
+// Local SVG primitives inherit the outline from the runner group.
+const shape=(d,fill='none',w=2.5,stroke="inherit")=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
+const flat=(d,c)=>shape(d,c,0,'none')
+const oval=(x,y,a,b,c,w=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" stroke-width="${w}"/>`
+const transform=(t,s)=>`<g transform="${t}">${s}</g>`
+const local=(pos,angle,s)=>transform(`translate(${pt(pos)}) rotate(${angle})`,s)
+function face(t,p,wide){
+  const {hair,skin,band,white}=t,blush=tint(skin,'#F2561D',.35),beardFill=t.beard||tint(hair,'#000000',.12)
+  const flap=+(Math.sin(p*2*Math.PI-1)*4).toFixed(2)
+  const ribbons=shape(`M-7 -6 Q-21 ${-17+flap} -35 ${-10+flap}L-30 ${-7+flap}L-32 ${-3+flap} Q-22 ${-8+flap} -7 0Z`,band,2)+
+    shape(`M-7 -6 Q-25 -5 -27 ${11-flap}L-21 ${8-flap}L-18 ${11-flap}Q-15 0 -7 1Z`,band,2)
+  const pony=t.long?shape(`M-6 -14Q-20 -26 -33 -17Q-46 -12 -45 ${(3+flap*.5).toFixed(1)}Q-54 ${(12+flap).toFixed(1)} -48 ${(23+flap*1.3).toFixed(1)}Q-51 ${(35+flap*1.8).toFixed(1)} -39 ${(42+flap*2.2).toFixed(1)}Q-40 ${(33+flap*1.8).toFixed(1)} -32 ${(28+flap*1.3).toFixed(1)}Q-24 ${(20+flap).toFixed(1)} -27 ${(10+flap*.6).toFixed(1)}Q-18 6 -8 0Z`,hair)+shape(`M-32 -8Q-39 ${(6+flap*.6).toFixed(1)} -38 ${(22+flap).toFixed(1)}`,'none',2,tint(hair,'#ffffff',.22)):''
+  const skull=shape('M-6 2C-10 -31 36 -36 40 -9L41 0C48 1 50 10 41 10Q41 29 22 27C4 25 -6 15 -6 2Z',skin)
+  const hairstyle=shape('M-6 16Q-14 15 -12 8Q-19 4 -14 -3Q-19 -13 -10 -19Q-10 -28 0 -28Q3 -36 15 -33Q23 -41 31 -33Q44 -34 40 -21Q38 -14 14 -11L9 6L0 5Z',hair)
+  const tuft=flat('M-6 -19Q-5 -26 4 -25Q6 -33 17 -29Q3 -27 4 -22Z',tint(hair,'#ffffff',.22))
+  const forehead=shape('M-13 -10Q10 -23 41 -18L42 -10Q15 -15 -11 0Z',band,2.4)+
+    flat('M-10 -9Q-3 -14 10 -15L-9 -6Z','#ff9156')+oval(-12,-4,4.7,5,band,2)
+  const jaw=flat('M4 3Q9 15 23 14L32 27L13 26Q3 19 4 3Z',tint(skin,'#3a1a10',.24))
+  const ear=shape('M7 5C7 -2 -5 -2 -4 7Q-3 15 5 13',skin,2.1)+shape('M0 6Q3 4 3 8','none',1.6,tint(skin,'#3a1a10',.42))
+  const beard=shape('M6 11Q16 23 29 18L41 14Q46 25 39 30Q36 35 28 33Q18 35 13 28Q5 24 6 11Z',beardFill,2.2)
+  const mouth=shape(wide?'M29 19L36 19':'M27 18Q31 22 37 19','none',1.9,t.mouth||'#ffd1a6')
+  const moustache=shape('M34 10Q24 8 19 16Q17 18 15 17Q21 23 33 16Q42 22 46 17Q42 9 34 10Z',beardFill,1.7)
+  const cheek=oval(17,9,5.5,3,blush)+flat('M39 2Q46 1 46 7Q43 10 39 8Z',blush)
+  const eye=!wide?oval(31,2,3.35,5.3,t.ln)+oval(32,.1,1.1,1.25,white):
+    oval(29.5,2,7,7.4,white,1.7)+oval(31.5,2.4,3.7,4.2,t.ln)+oval(32.4,.7,1.25,1.25,white)
+  const brow=shape(wide?'M22 -7Q26 -12 32 -9':'M24 -6Q28 -9 33 -7','none',2.8,hair)
+  const stubble=shape('M17 24l1 1M21 25l1 1M24 28h2','none',1.5,tint(hair,'#ffffff',.25))
+  const smooth=shape(wide?'M31 19L37 18':'M28 18Q33 21 38 17','none',2.2)
+  return pony+ribbons+skull+hairstyle+tuft+forehead+(t.shaved?ear+cheek+eye+brow+smooth:jaw+beard+ear+cheek+eye+brow+moustache+mouth+stubble)
+}
 // p is the place in the stride, 0 to 1. Options: walk and still go from 0 to 1 and can be blended, lean and head are degrees,
 // arms is [[back upper, back fore], [front upper, front fore]] in degrees, blended in by armMix. wide opens the eyes.
-const runner=(t,p,opt={})=>{const o={walk:0,still:0,lean:LEAN,head:0,armMix:opt.arms?1:0,arms:[[0,88],[0,88]],...opt},F=legAt(p,o,1),B=legAt(p+.5,o,-1),swing=mix(1.05,.8,o.walk)*(1-o.still),
- dy=[-.04,-.02,0,.02,.04].reduce((s,q)=>s+rise(p+q,o),0)/5,w=6*Math.sin(2*Math.PI*p),v=6*Math.sin(2*Math.PI*p-1),A=[F,B].map(([a],i)=>[mix(a*swing,o.arms[i][0],o.armMix),mix(a*swing+mix(88,20,Math.max(o.walk,o.still)),o.arms[i][1],o.armMix)]),bd=t.beard||t.hair;
- return `<g transform="translate(92 ${(382+dy).toFixed(2)}) rotate(${o.lean.toFixed(2)})" stroke="${t.ol}" stroke-width="${t.ow}" stroke-linecap="round" stroke-linejoin="round">
-${arm(t,A[0])}${leg(t,B,o.lean)}<path d="M-15 8L-13-14C-2-10 10-10 18-14L20 8L12 14L3 7L-6 14Z" fill="${t.shorts}"/>${leg(t,F,o.lean)}
-<path d="M-15 0L-15-10C-13-30-9-46-2-58C6-63 16-62 22-56C25-40 22-20 19-4C8 2-6 3-15 0Z" fill="${t.shirt}"/>
-${arm(t,A[1],1)}
-<g transform="rotate(${o.head.toFixed(1)} 10 -66)">${t.long?`<path d="M-6-112C-20-124-36-122-44-${(108-w*.4).toFixed(1)}C-52-${(94-w*.8).toFixed(1)}-54-${(74-w).toFixed(1)}-${(46+w*.6).toFixed(1)}-${(52-w*1.4).toFixed(1)}C-38-${(62-w).toFixed(1)}-28-${(70-w*.6).toFixed(1)}-26-${(84-w*.3).toFixed(1)}C-24-94-16-98-6-98Z" fill="${t.hair}"/>`:''}<path d="M-8-94C-9-120 12-127 27-121C40-116 42-104 40-97L48-86L39-84C39-70 26-66 12-69C0-72-7-81-8-94Z" fill="${t.skin}"/>
-<path d="M-9-88C-16-114 4-133 26-126C35-123 39-117 40-110C28-114 14-113 8-108C8-100 4-90-3-82Z" fill="${t.hair}"/>
-<path d="M-12 -101C-20 -104 -26 ${(-104+w*.6).toFixed(1)} -33 ${(-101+w).toFixed(1)}M-12 -98C-20 -96 -24 ${(-93+v*.6).toFixed(1)} -30 ${(-89+v).toFixed(1)}" fill="none" stroke="${t.band}" stroke-width="5"/>
-<path d="M-12-104C4-114 24-118 41-111L41-102C24-108 6-105-11-94Z" fill="${t.band}"/>
-${t.shaved?`<path d="M28-73C32-71 35-72 38-74" fill="none" stroke="${t.ol}" stroke-width="2.6"/>`:`<path d="M3-88C6-80 14-77 24-78L30-66C14-64 2-74 3-88Z" fill="${bd}" stroke="none" opacity=".28"/>
-<path d="M21-71C27-67 36-70 44-77C48-65 42-52 30-50C21-52 17-62 21-71Z" fill="${bd}"/>
-<path d="M28-71L38-72" fill="none" stroke="${t.mouth||t.white}" stroke-width="3"/>
-<path d="M20-75C24-85 36-87 41-82C46-82 49-79 50-75C44-73 39-75 37-77C32-73 26-72 20-75Z" fill="${bd}"/>`}
-${eye(t,25,o.wide?-92:-91,o.wide?.62:.46)}
-${t.drop?[[-18,-90],[-20,-76],[-16,-62]].map(([x,y],j)=>{const u=(p+j/3)%1;return `<path opacity="${Math.min(1,3-3*u).toFixed(2)}" transform="translate(${(x-22*u).toFixed(1)} ${(y+16*u*u).toFixed(1)})" d="M0-6C4 0 4 5 0 5C-4 5-4 0 0-6Z" fill="${t.drop}" stroke-width="${t.ow*.7}"/>`}).join(''):''}</g></g>`};
+function runner(t,p,opt={}){
+  const {skin,band}=t, shade=t.shade||tint(skin,'#8a3a1c',.3)
+  const o={walk:0,still:0,lean:LEAN,head:0,armMix:opt.arms?1:0,arms:[[0,88],[0,88]],...opt}
+  const front=legAt(p,o,1),far=legAt(p+.5,o,-1)
+  const y=382+[-.04,-.02,0,.02,.04].reduce((s,q)=>s+rise(p+q,o),0)/5
+  function foot([a,k],near){
+    const knee=at([0,0],35,a),f=at(knee,34,a-k)
+    const shoe=shape('M-10 -9Q-4 -6 5 -10L13 -4Q17 -1 24 0Q29 2 26 7Q22 10 -10 9Z',t.shoe,2.15)+
+      flat('M-9 -7L-5 -6L-7 4L-9 4Z',band)+
+      shape('M2 -5L-2 4M8 -5L4 4M14 -3L10 4','none',2.6,t.stripe)+
+      shape('M-10 5Q17 6 26 3','none',1.65)
+    const sock=local(f,k-a,shape('M-5 -16H5V0H-5Z',t.white,2.1)+shape('M-4 -12H4','none',1.8,band))
+    return limb(t,[[0,0],knee,f],10,near?skin:shade)+sock+transform(`translate(${pt(f)}) rotate(${tilt(a,k,o.lean).toFixed(2)}) scale(1.16)`,shoe)
+  }
+  function hand(angle,near){
+    // Interpolate both joints so a gesture can take over mid-stride.
+    const pose=o.arms[near?1:0]
+    const swing=angle*mix(.89,.8,o.walk)*(1-o.still)
+    const a=mix(swing,pose[0],o.armMix)
+    const b=mix(swing+mix(86,20,Math.max(o.walk,o.still)),pose[1],o.armMix)
+    const s=[6,-46],e=at(s,24,a),w=at(e,25,b),c=near?skin:shade
+    const sleeve=local(s,-a,shape('M-8 13V0A8 8 0 0 1 8 0V13Z',near?t.shirt:tint(t.shirt,'#000000',.1))+shape('M-6 9H6','none',1.4,tint(t.shirt,'#3b5468',.28)))
+    const fist=local(w,90-b,shape('M-5 -4Q-4 -8 2 -7L6 -5Q9 -2 6 4Q4 7 -4 5',c,2.2)+shape('M0 -3L3 -2','none',1.5,tint(c,'#3a1a10',.42)))
+    const watch=near?local(at(e,16,b),90-b,shape('M-4 -7H4V7H-4Z',t.watch)+oval(0,0,5,5,'#54525c',2)):''
+    return limb(t,[s,e,w],8,c)+sleeve+fist+watch
+  }
+  const shorts=shape('M-16 -9L18 -12L22 11L7 15L1 10L-12 15L-18 10Z',t.shorts)+shape('M-11 0L-12 8','none',2.6,band)
+  const body=shape('M-21 -2L-15 -27Q-13 -53 2 -60L16 -60Q28 -54 23 -30L19 -3Q-3 3 -21 -2Z',t.shirt)+
+    flat('M-19 -4L-12 -32L-5 -14L-12 -8L-5 -9L6 -2Z',tint(t.shirt,'#5b86a8',.22))+
+    shape('M-1 -57Q8 -47 20 -55','none',1.5,tint(t.shirt,'#3b5468',.38))+shape('M-16 -6Q-1 -3 17 -7','none',1.3,tint(t.shirt,'#3b5468',.38))
+  const neck=shape('M3 -73L3 -60Q13 -51 18 -59L16 -72Z',shade,2)
+  const head=transform(`rotate(${o.head-5} 10 -66) translate(0 -95)`,face(t,p,o.wide))
+  const sweat=t.drop?[0,.5].map(off=>{
+    const u=((p+off)%1+1)%1
+    const pos=pt([-23-u*20,-76+22*u*u])
+    return `<g opacity="${(1-u*u).toFixed(2)}" transform="translate(${pos})">${shape('M0 -5Q-7 5 0 5Q6 5 0 -5Z',t.drop,1.7)}</g>`
+  }).join(''):''
+  return `<g stroke="${t.ol}" stroke-width="${t.ow}" stroke-linecap="round" stroke-linejoin="round" transform="translate(92 ${y.toFixed(2)}) rotate(${o.lean})">${hand(front[0],false)+foot(far,false)+foot(front,true)+shorts+body+neck+hand(far[0],true)+head+sweat}</g>`
+}
 // The same runner from behind, walking away. Feet at y 454, centre x 92.
 const back=(t,p)=>{const q=2*Math.PI*p,s=Math.sin(q),lift=[Math.max(0,s)*13,Math.max(0,-s)*13],by=-2*Math.abs(Math.cos(q));
- const lg=(x,l)=>limb(t,[[x,382],[x*1.0+(x<92?-1:1),444-l]],9,t.skin)+`<path transform="translate(${x} ${446-l})" d="M-9 8C-10-3-7-8 0-8C7-8 10-3 9 8Z" fill="${t.shoe}"/><path transform="translate(${x} ${446-l})" d="M-6-1H6M-7 4H7" stroke="${t.stripe}" stroke-width="2"/>`;
+ const lg=(x,l)=>limb(t,[[x,382],[x*1.0+(x<92?-1:1),444-l]],9,t.skin)+`<path transform="translate(${x} ${446-l})" d="M-9 8C-10-3-7-8 0-8C7-8 10-3 9 8Z" fill="${t.shoe}"/><path transform="translate(${x} ${446-l})" d="M-5-3V4M0-4V4M5-3V4" stroke="${t.stripe}" stroke-width="2"/>`;
  const ar=(d,k)=>limb(t,[[92+d*19,331],[92+d*27,354],[92+d*(25-3*k),374-5*k]],7,t.skin)+limb(t,[[92+d*18,330],[92+d*24,345]],10,t.shirt);
  return `<g stroke="${t.ol}" stroke-width="${t.ow}" stroke-linecap="round" stroke-linejoin="round">${lg(83,lift[0])}${lg(101,lift[1])}<g transform="translate(0 ${by.toFixed(2)})">${ar(-1,s)}${ar(1,-s)}<rect x="113" y="${(360+3*s).toFixed(1)}" width="9" height="8" rx="2.5" fill="${t.watch}"/><circle cx="117.5" cy="${(364+3*s).toFixed(1)}" r="2.2" fill="#5CFF8F" stroke="none"/>
 <path d="M74 372H110L112 398H94L92 390L90 398H72Z" fill="${t.shorts}"/><path d="M73 380C71 352 70 336 74 326C82 320 102 320 110 326C114 336 113 352 111 380C99 384 85 384 73 380Z" fill="${t.shirt}"/>
-<path d="M86 312H98V324H86Z" fill="${t.skin}"/><circle cx="69" cy="294" r="5" fill="${t.skin}"/><circle cx="115" cy="294" r="5" fill="${t.skin}"/><path d="M70 292C68 260 116 260 114 292C114 308 106 316 92 316C78 316 70 308 70 292Z" fill="${t.hair}"/>
-${t.long?`<path d="M81 288H103C109 308 105 332 92 346C79 332 75 308 81 288Z" fill="${t.hair}"/>`:''}<path d="M90 290C86 ${(302+s).toFixed(1)} 82 306 ${(80+2*s).toFixed(1)} 314M94 290C98 302 100 306 ${(103+2*s).toFixed(1)} 312" fill="none" stroke="${t.band}" stroke-width="5"/><path d="M69 280C82 286 102 286 115 280V290C102 296 82 296 69 290Z" fill="${t.band}"/></g></g>`};
+<path d="M86 312H98V324H86Z" fill="${t.skin}"/><circle cx="69" cy="294" r="5" fill="${t.skin}"/><circle cx="115" cy="294" r="5" fill="${t.skin}"/><path d="M69 292Q64 284 69 277Q68 268 78 268Q81 260 91 264Q99 257 106 265Q116 264 115 274Q122 283 115 293Q118 303 110 307Q107 316 98 314Q90 320 83 314Q74 314 73 306Q65 303 69 292Z" fill="${t.hair}"/>
+${t.long?`<path d="M81 288H103C109 308 105 332 92 346C79 332 75 308 81 288Z" fill="${t.hair}"/>`:''}<path d="M90 290C86 ${(302+s).toFixed(1)} 82 306 ${(80+2*s).toFixed(1)} 314M94 290C98 302 100 306 ${(103+2*s).toFixed(1)} 312" fill="none" stroke="${t.band}" stroke-width="5"/><path d="M69 280C82 286 102 286 115 280V290C102 296 82 296 69 290Z" fill="${t.band}"/><circle cx="92" cy="292" r="5" fill="${t.band}"/></g></g>`};
 const spiral=(()=>{let d='';for(let q=0;q<=5.2*Math.PI;q+=.25){const r=35-q*2.05;d+=(d?'L':'M')+pt([238-r*Math.cos(q+.6),412-r*Math.sin(q+.6)])}return d})();
 const snail=(t,shut,top='')=>`<g stroke="${t.ol}" stroke-width="${t.ow}" stroke-linecap="round" stroke-linejoin="round">
 <path d="M298 344L290 322M311 342L318 320" fill="none" stroke="${t.horn||t.ol}" stroke-width="4"/><circle cx="289" cy="319" r="5" fill="${t.body}"/><circle cx="319" cy="317" r="5" fill="${t.body}"/>
