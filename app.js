@@ -17,6 +17,7 @@ const GROUPS=[
 ['Pack','Пакетик',[['name','text','Name on the pack','Ім’я на пакетику','Robin'],['year','year','Year','Рік','2026']]],
 ['Totals','Разом',[['runs','num','Runs','Забігів','97'],['km','num','Distance, km','Дистанція, км','1086'],['hours','num','Hours','Годин','104'],['hr','num','Average heart rate','Середній пульс','149'],['prevKm','num','Distance last year, km','Торік, км','905'],['paid','num','Paid to Strava, $','Сплачено Strava, $','0']]],
 ['Habits','Звички',[['after19','num','Runs started after 19:00','Стартів після 19:00','61'],['noon','num','Runs started before noon','Стартів до полудня','4'],['tens','num','Runs of 10.0 km','Забігів по 10,0 км','23'],['nines','num','Runs of 9.9 km','Забігів по 9,9 км','0'],['walks5','num','10 km runs with a walk at 5.00','Десяток із кроком на 5,00 км','19'],['strength','num','Strength sessions','Силових тренувань','6'],['tees','num','T-shirts from races','Футболок із забігів','6']]],
+['Streak','Серія',[['streak','num','Longest streak, days (card from 7)','Найдовша серія, днів (картка від 7)','21'],['streakMin','num','Shortest day of it, km','Найкоротший її день, км','1.2'],['streakShort','num','Its days under 2 km','Її днів до 2 км','3']]],
 ['Climbs','Підйоми',[['climb','num','Total climb, m','Набір висоти за рік, м','2140'],['climbTop','num','Most climb in one run, m','Найбільше за один забіг, м','96'],['climbs','num','Runs with a climb','Забігів із набором','88']]],
 ['The way home','Дорога додому',[['gap','num','From start to finish, all runs added up, km','Від старту до фінішу, сума за всі забіги, км','3.2'],['far','num','Farthest from home, km','Найдалі від дому, км','11.4'],['sprints','num','Sudden sprints, no questions asked','Раптових ривків, без зайвих питань','5'],['sprintsHome','num','Of those, towards home','З них у бік дому','4']]],
 ['Marathon, if you ran one','Марафон, якщо був',[['p30','pace','Pace to km 30','Темп до 30-го км','5:20'],['pAfter','pace','Pace after km 30','Темп після 30-го','6:31'],['longest','num','Longest training run, km','Найдовше тренування, км','27']]]];
@@ -44,8 +45,8 @@ const parse=(kind,raw,lang)=>{const s=raw.trim();if(!s)return {n:null};
  const t=s.replace(/[\s\u00a0\u202f]/g,'').replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.');
  return /^\d{1,6}(\.\d+)?$/.test(t)?{n:+t}:{n:null,err:'badNum'}};
 const values=()=>{const v={},err={};for(const [id,kind] of FIELDS){const r=parse(kind,S.v[id],S.lang);v[id]=r.n;if(r.err)err[id]=r.err}
- for(const id of ['runs','after19','noon','tens','nines','strength','walks5','sprints','sprintsHome','climb','climbTop','climbs','tees'])if(v[id]!==null)v[id]=Math.round(v[id]);
- for(const [id,all] of [['after19','runs'],['noon','runs'],['tens','runs'],['nines','runs'],['walks5','tens'],['sprintsHome','sprints'],['climbTop','climb'],['climbs','runs'],['tees','runs']])if(v[all]!==null&&v[id]>v[all])err[id]='many';
+ for(const id of ['runs','after19','noon','tens','nines','strength','walks5','sprints','sprintsHome','climb','climbTop','climbs','tees','streak','streakShort'])if(v[id]!==null)v[id]=Math.round(v[id]);
+ for(const [id,all] of [['after19','runs'],['noon','runs'],['tens','runs'],['nines','runs'],['walks5','tens'],['sprintsHome','sprints'],['climbTop','climb'],['climbs','runs'],['tees','runs'],['streak','runs'],['streakShort','streak']])if(v[all]!==null&&v[id]>v[all])err[id]='many';
  // The name sticker is 132 units wide and its letters stay at 13 or more.
  if(v.name){let n=v.name;while(n.length>1&&Deck.width(n.toUpperCase(),13,900)>128)n=n.slice(0,-1).trim();v.name=n}
  v.back=S.look.back;return {v,err}};
@@ -128,7 +129,7 @@ const boot=data=>{const own=!query.has('sample');let kept=own&&data?.v?data:null
 
 $('numbers').addEventListener('submit',e=>e.preventDefault());
 $('fields').addEventListener('input',e=>{S.v[e.target.id]=e.target.value;save();deal();if(own())count()});
-$('fields').addEventListener('focusin',e=>{const c=Recap.CARDS.find(c=>c.ask===e.target.id)?.id||{name:'intro',prevKm:'boomerang',far:'boomerang',sprintsHome:'sprinter',climbTop:'mountain',climbs:'mountain',noon:'night',nines:'rounder',pAfter:'wall',longest:'wall',hours:'ending',hr:'ending'}[e.target.id],i=live.findIndex(x=>x.id===c);if(i>=0)go(i)});
+$('fields').addEventListener('focusin',e=>{const c=Recap.CARDS.find(c=>c.ask===e.target.id)?.id||{name:'intro',prevKm:'boomerang',far:'boomerang',sprintsHome:'sprinter',climbTop:'mountain',climbs:'mountain',streakMin:'streak',streakShort:'streak',noon:'night',nines:'rounder',pAfter:'wall',longest:'wall',hours:'ending',hr:'ending'}[e.target.id],i=live.findIndex(x=>x.id===c);if(i>=0)go(i)});
 for(const l of ['en','uk'])$('lang-'+l).onclick=()=>{S.lang=l;save();form();deal()};
 $('clear').onclick=()=>{for(const k in S.v)S.v[k]='';say('');save();form();deal()};
 $('sample').onclick=()=>{S.v={...SAMPLE};say('');save();form();deal()};

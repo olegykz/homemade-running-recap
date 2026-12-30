@@ -99,6 +99,12 @@ const CARDS=[
    :{name:f.g('Справжній силач','Справжня силачка'),line:'Силові по-справжньому. Інші нервують.',rare:[f.g('ПІДОЗРІЛИЙ','ПІДОЗРІЛА'),'ще й розтяжка'],foot:'Гантелі попросились у відпустку.'},
   rows:[['Силових',f.num(v.strength)],v.strength?['Одне на',f.count(Math.max(1,Math.round(365/v.strength)),['день','дні','днів','дня'])]:['Який понеділок','не вказано'],v.runs>0&&['Біг проти силових',`${f.num(v.runs)} : ${f.num(v.strength)}`,v.runs>v.strength?'майже нічия':'а бігати коли?']]})},
 
+{id:'streak',scene:15,ask:'streak',has:v=>v.streak>=7,
+ en:(v,f)=>({name:'The Streak Sitter',...v.streak<100?{line:'The little flame needed a walk.',rare:['PRECIOUS','handle with care'],foot:'It was so small when I got it.'}:{big:true,line:'The flame is not so little any more.',rare:['GROWN UP','pram too small'],foot:'Soon it will want its own watch.'},
+  rows:[['Longest streak',f.count(v.streak,['day','days'])],v.streakMin>0&&['Shortest day',f.km(v.streakMin)],v.streakShort!==null?['Days under 2 km',f.num(v.streakShort),v.streakShort?'just to feed it':'model parenting']:['Days off','none','it cries']]}),
+ uk:(v,f)=>({name:f.g('Опікун вогника','Опікунка вогника'),...v.streak<100?{line:'Вогнику пора на прогулянку.',rare:['СКАРБ','не дмухати'],foot:'А ще недавно на долоньці вміщався.'}:{big:true,line:'Вогник уже не такий і маленький.',rare:['ЯКИЙ ВИРІС','візочок замалий'],foot:'Скоро попросить власний годинник.'},
+  rows:[['Найдовша серія',f.count(v.streak,['день','дні','днів','дня'])],v.streakMin>0&&['Мінімум за день',f.km(v.streakMin)],v.streakShort!==null?['Днів до 2 км',f.num(v.streakShort),v.streakShort?'лише погодувати':'зразкове виховання']:['Вихідних','жодного','бо плаче']]})},
+
 {id:'shopper',scene:14,ask:'tees',has:v=>v.tees>0,
  en:(v,f)=>({name:'The T-Shirt Shopper',line:'I just came for the T-shirt.',...v.tees===1?{rare:['ONE OF ONE','the whole collection'],foot:'Good for races, shops and bed.'}:v.tees<10?{rare:['EXCLUSIVE','finishers only'],foot:'I asked what size. They asked how far.'}:{rare:['WHOLESALE','the drawer is full'],foot:'The whole family sleeps in them now.'},
   finish:'FINISH',price:v.km>0?f.km(round(v.km/v.tees)):'1 race',rows:[['Race T-shirts',f.num(v.tees)],['Delivery','on foot'],v.km>0?[v.tees>1?'Price of one':'Price',f.km(round(v.km/v.tees)),'training included']:['Fitting room','at the finish','no mirror']]}),

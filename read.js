@@ -69,6 +69,10 @@ const home=gps=>{if(!gps.length)return {};const cell=a=>a.track[0].map(x=>(x/Mat
  const top=Object.keys(n).reduce((a,b)=>n[b]>n[a]?b:a),mine=gps.filter(a=>cell(a)===top),door=mine[0].track[0];let far=0;for(const a of mine)for(const q of a.track)far=Math.max(far,apart(door,q));
  return {far,gap:gps.reduce((s,a)=>s+apart(a.track[0],a.track.at(-1)),0)}};
 const yearOf=(list,want)=>{const y=list.map(a=>a.start.getFullYear());return y.includes(want)?want:y.reduce((a,b)=>Math.max(a,b))};
+// The longest chain of days with a run, by the dates of this device. Two runs in a day are one day.
+const chain=runs=>{const days={};for(const {start:s,km} of runs){const k=Date.UTC(s.getFullYear(),s.getMonth(),s.getDate())/864e5;days[k]=(days[k]||0)+km}
+ let best=[],now=[];for(const k of Object.keys(days).map(Number).sort((a,b)=>a-b)){now=now.at(-1)===k-1?[...now,k]:[k];if(now.length>best.length)best=now}
+ const km=best.map(k=>days[k]);return {streak:km.length,streakMin:Math.floor(Math.min(...km)*10)/10,streakShort:km.filter(k=>k<2).length}};
 // Year totals for the form. Start hours use the time zone of this device.
 const sum=(all,want)=>{
  const seen=new Set,list=all.filter(a=>{const k=+a.start+'|'+a.run+a.lift;return !seen.has(k)&&seen.add(k)}),year=yearOf(list,want);
@@ -76,7 +80,7 @@ const sum=(all,want)=>{
  const race=runs.filter(a=>a.p30).sort((a,b)=>b.start-a.start)[0],train=runs.filter(a=>a.km<42&&(!race||a.start<race.start)),r1=x=>Math.round(x*10)/10,at=(n,f)=>runs.filter(a=>f(a[n])).length,hour=f=>runs.filter(a=>f(a.start.getHours())).length;
  const ups=runs.filter(a=>a.up>=0),gps=runs.filter(a=>a.track).sort((a,b)=>a.start-b.start),way=home(gps),tens=runs.filter(a=>a.km>=10&&a.km<10.05);
  return {found:runs.length,year,v:{year,runs:runs.length,km:r1(tot(runs,'km')),hours:r1(tot(runs,'sec')/3600),...prev?{prevKm:r1(prev)}:{},...beat.length?{hr:Math.round(beat.reduce((s,a)=>s+a.hr*a.sec,0)/tot(beat,'sec'))}:{},
-  after19:hour(h=>h>=19),noon:hour(h=>h<12),tens:tens.length,...tens.some(a=>a.walk5!==undefined)?{walks5:tens.filter(a=>a.walk5).length}:{},...gps.length?{gap:r1(way.gap),far:r1(way.far)}:{},nines:at('km',k=>k>=9.9&&k<10),...ups.some(a=>a.up>=.5)?{climb:Math.round(tot(ups,'up')),climbTop:Math.round(Math.max(...ups.map(a=>a.up))),climbs:ups.filter(a=>a.up>=.5).length}:{},strength:of(year).filter(a=>a.lift).length,
+  after19:hour(h=>h>=19),noon:hour(h=>h<12),tens:tens.length,...tens.some(a=>a.walk5!==undefined)?{walks5:tens.filter(a=>a.walk5).length}:{},...gps.length?{gap:r1(way.gap),far:r1(way.far)}:{},nines:at('km',k=>k>=9.9&&k<10),...ups.some(a=>a.up>=.5)?{climb:Math.round(tot(ups,'up')),climbTop:Math.round(Math.max(...ups.map(a=>a.up))),climbs:ups.filter(a=>a.up>=.5).length}:{},strength:of(year).filter(a=>a.lift).length,...runs.length?chain(runs):{},
   ...race?{p30:race.p30,pAfter:race.pAfter}:{},...train.length?{longest:r1(Math.max(...train.map(a=>a.km)))}:{}}}};
 
 const one=async(name,u)=>{if(/\.gz$/i.test(name)){u=await inflate(u,'gzip');name=name.slice(0,-3)}
