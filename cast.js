@@ -70,7 +70,7 @@ function face(t,p,wide){
   return pony+ribbons+skull+hairstyle+tuft+forehead+(t.shaved?ear+cheek+eye+brow+smooth:jaw+beard+ear+cheek+eye+brow+moustache+mouth+stubble)
 }
 // p is the place in the stride, 0 to 1. Options: walk and still go from 0 to 1 and can be blended, lean and head are degrees,
-// arms is [[back upper, back fore], [front upper, front fore]] in degrees, blended in by armMix. wide opens the eyes.
+// arms is [[back upper, back fore], [front upper, front fore]] in degrees, blended in by armMix. wide opens the eyes. print is SVG on the chest.
 function runner(t,p,opt={}){
   const {skin,band}=t, shade=t.shade||tint(skin,'#8a3a1c',.3)
   const o={walk:0,still:0,lean:LEAN,head:0,armMix:opt.arms?1:0,arms:[[0,88],[0,88]],...opt}
@@ -111,7 +111,7 @@ function runner(t,p,opt={}){
     const pos=pt([-23-u*20,-76+22*u*u])
     return `<g opacity="${(1-u*u).toFixed(2)}" transform="translate(${pos})">${shape('M0 -5Q-7 5 0 5Q6 5 0 -5Z',t.drop,1.7)}</g>`
   }).join(''):''
-  return `<g stroke="${t.ol}" stroke-width="${t.ow}" stroke-linecap="round" stroke-linejoin="round" transform="translate(92 ${y.toFixed(2)}) rotate(${o.lean})">${hand(front[0],false)+foot(far,false)+foot(front,true)+shorts+body+neck+hand(far[0],true)+head+sweat}</g>`
+  return `<g stroke="${t.ol}" stroke-width="${t.ow}" stroke-linecap="round" stroke-linejoin="round" transform="translate(92 ${y.toFixed(2)}) rotate(${o.lean})">${hand(front[0],false)+foot(far,false)+foot(front,true)+shorts+body+(o.print||'')+neck+hand(far[0],true)+head+sweat}</g>`
 }
 // The same runner from behind, walking away. Feet at y 454, centre x 92.
 const back=(t,p)=>{const q=2*Math.PI*p,s=Math.sin(q),lift=[Math.max(0,s)*13,Math.max(0,-s)*13],by=-2*Math.abs(Math.cos(q));

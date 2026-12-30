@@ -68,7 +68,7 @@ card should appear in `order`.
 **3. The texts.** Add an entry to `CARDS` in `texts.js`:
 
 ```js
-{id:'coffee',scene:14,ask:'coffee',has:v=>v.coffee>0,
+{id:'coffee',scene:15,ask:'coffee',has:v=>v.coffee>0,
  en:(v,f)=>({name:'The Coffee Runner',line:'The finish line serves flat whites.',rare:['ROASTED','medium'],foot:'The run was a detour.',
   rows:[['Cafe finishes',f.num(v.coffee)],v.runs>0&&['All runs',f.num(v.runs)],['Pace','to the counter','negative split']]}),
  uk:(v,f)=>({...})},

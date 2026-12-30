@@ -99,6 +99,12 @@ const CARDS=[
    :{name:f.g('Справжній силач','Справжня силачка'),line:'Силові по-справжньому. Інші нервують.',rare:[f.g('ПІДОЗРІЛИЙ','ПІДОЗРІЛА'),'ще й розтяжка'],foot:'Гантелі попросились у відпустку.'},
   rows:[['Силових',f.num(v.strength)],v.strength?['Одне на',f.count(Math.max(1,Math.round(365/v.strength)),['день','дні','днів','дня'])]:['Який понеділок','не вказано'],v.runs>0&&['Біг проти силових',`${f.num(v.runs)} : ${f.num(v.strength)}`,v.runs>v.strength?'майже нічия':'а бігати коли?']]})},
 
+{id:'shopper',scene:14,ask:'tees',has:v=>v.tees>0,
+ en:(v,f)=>({name:'The T-Shirt Shopper',line:'I just came for the T-shirt.',...v.tees===1?{rare:['ONE OF ONE','the whole collection'],foot:'Good for races, shops and bed.'}:v.tees<10?{rare:['EXCLUSIVE','finishers only'],foot:'I asked what size. They asked how far.'}:{rare:['WHOLESALE','the drawer is full'],foot:'The whole family sleeps in them now.'},
+  finish:'FINISH',price:v.km>0?f.km(round(v.km/v.tees)):'1 race',rows:[['Race T-shirts',f.num(v.tees)],['Delivery','on foot'],v.km>0?[v.tees>1?'Price of one':'Price',f.km(round(v.km/v.tees)),'training included']:['Fitting room','at the finish','no mirror']]}),
+ uk:(v,f)=>({name:f.g('Покупець футболок','Покупчиня футболок'),line:'Мені тільки футболку, будь ласка.',...v.tees===1?{rare:['ЄДИНА','і вся колекція'],foot:'І на забіг, і в магазин, і спати.'}:v.tees<10?{rare:['ЕКСКЛЮЗИВ','після фінішу'],foot:'Я їм про розмір, вони мені про кілометри.'}:{rare:['ОПТОМ','шафа не зачиняється'],foot:'Тепер у них спить уся родина.'},
+  finish:'ФІНІШ',price:v.km>0?f.km(round(v.km/v.tees)):'1 забіг',rows:[['Футболок',f.num(v.tees)],['Доставка','самовивіз'],v.km>0?[v.tees>1?'Ціна однієї':'Ціна',f.km(round(v.km/v.tees)),'з тренуваннями']:['Примірочна','на фініші','без дзеркала']]})},
+
 {id:'wall',scene:9,ask:'p30',has:v=>v.p30>0&&v.pAfter>0,
  en:(v,f)=>({...broke(v)?{name:'The Wall Breaker',line:'Leaned on the wall at km 30. It fell over.',rare:['MYTHICAL','few have seen one'],foot:'The pigeon is looking for a new home.'}
    :{name:'The Wall Inspector',line:'Checked the wall at km 30. Still there.',rare:['RARE','once a year is enough'],foot:`Time spent on inspection: ${Math.floor(extra(v)/60)} min ${extra(v)%60} s.`},

@@ -3,7 +3,7 @@
 window.Deck=(()=>{
 const {runner,back,snail}=Cast,K='#111',W='#fff',O='#F2561D',GOLD='#FFCF3F',LOOP=10,FONT='Onest,sans-serif';
 const me={ol:K,ow:2.8,ln:K,skin:'#F3BE98',shirt:W,shorts:'#2b2b33',hair:'#2a211f',band:O,shoe:W,stripe:K,watch:K,white:W,drop:'#9FD8F5'},dry={...me,drop:0},look=o=>{Object.assign(me,o);Object.assign(dry,o,{drop:0})};
-const clamp=x=>Math.min(1,Math.max(0,x)),ss=x=>{x=clamp(x);return x*x*(3-2*x)},ease=x=>1-(1-clamp(x))**3,back2=x=>{x=clamp(x)-1;return 1+2.7*x**3+1.7*x**2},wave=(t,hz,o=0)=>Math.sin(2*Math.PI*(t*hz+o)),mod=(a,b)=>((a%b)+b)%b,n2=v=>v.toFixed(2);
+const clamp=x=>Math.min(1,Math.max(0,x)),ss=x=>{x=clamp(x);return x*x*(3-2*x)},ease=x=>1-(1-clamp(x))**3,back2=x=>{x=clamp(x)-1;return 1+2.7*x**3+1.7*x**2},mix=(a,b,k)=>a+(b-a)*k,wave=(t,hz,o=0)=>Math.sin(2*Math.PI*(t*hz+o)),mod=(a,b)=>((a%b)+b)%b,n2=v=>v.toFixed(2);
 // Adds up a speed over the loop, so a scene can slow down or stop and still meet its start.
 const track=v=>{const N=600,s=[0];for(let i=0;i<N;i++)s.push(s[i]+v((i+.5)/60)/60);const f=t=>{const x=clamp(t/LOOP)*N,i=Math.min(N-1,Math.floor(x));return s[i]+(s[i+1]-s[i])*(x-i)};f.total=s[N];return f};
 
@@ -58,6 +58,9 @@ const push9=t=>ss((t-2.35)/.3)*(1-ss((t-6.7)/.35)),s9=track(t=>128*(1-ss((t-2.2)
 // Card 13: the layers of the mountain, bottom to top: lower edge, upper edge, colour, shade. A part lands every second beat.
 const PEAK=[[262,232,'#5FB56A','#469653'],[232,204,'#8CC653','#6FA73B'],[204,178,'#C08A5A','#9C6B40'],[178,152,'#A9A6BD','#8784A0'],[152,116,'#fff','#CFE0F5']];
 const BEAT=.625;
+// Card 14: a race T-shirt, its collar at 0 0.
+const star=(x,y,r)=>`<path d="M${[...Array(10)].map((_,i)=>{const a=i*Math.PI/5,k=i%2?r*.45:r;return n2(x+k*Math.sin(a))+' '+n2(y-k*Math.cos(a))}).join('L')}Z" fill="${GOLD}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/>`,TEE='#8E4DDB';
+const tee=shape('M-9 0Q0 8 9 0L17 2L28 15L19 23L15 19V49H-15V19L-19 23L-28 15L-17 2Z',TEE)+dab('M-14 38Q0 43 14 38V48H-14Z','#7239BA')+star(0,24,9.5);
 const scenes=[
 null,
 (t,x)=>sky('#F6B695')+hills(t*36,'#DCC8F3',W)+`<rect x="24" y="${G}" width="312" height="26" fill="#E58E66"/>`+g(350-Math.max(0,t-.5)*128,G,`<g stroke="${K}" stroke-width="2.5"><rect x="4" y="-92" width="9" height="92" fill="${W}"/><rect x="99" y="-92" width="9" height="92" fill="${W}"/><rect x="0" y="-36" width="112" height="13" fill="${W}"/><path d="M12-36L4-23H18L26-36ZM40-36L32-23H46L54-36ZM68-36L60-23H74L82-36ZM96-36L88-23H102L110-36Z" fill="${O}"/><rect x="-9" y="-98" width="132" height="36" rx="6" fill="${W}"/><path d="M9-81V-85a5.5 5.5 0 0 1 11 0V-81" fill="none"/><rect x="6" y="-81" width="17" height="12" rx="2.5" fill="${GOLD}"/></g>${T(73,-75,13,K,x.gate,{max:92})}`)+road(t*128,'#E58E66')+man(202.6,.68,t*1.2),
@@ -121,11 +124,27 @@ null,
  const hit=Math.exp((land-t)*9),sink=150*ss((t-9.3)/.6);
  return sky('#E6E0FF')+[[40,130,1],[230,150,.8]].map(([a,b,k])=>g(mod(a-t*36+60,360)-20,b,shape('M-24 8C-34 8-33-6-22-5C-20-17-2-17 1-7C10-13 22-6 19 1C27 2 26 8 19 8Z',W,2),`scale(${k})`)).join('')
  +`<g transform="translate(0 ${n2(sink)}) translate(0 ${G}) scale(${n2(1+.03*hit)} ${n2(1-.05*hit)}) translate(0 ${-G}) translate(${n2(-cx*.03*hit)} 0)">${set.join('')}</g>`+road(t*128,'#BDB2EE')+plain.join('')+man(px,.47,t*.8,{},me,1,G-9*hop)+fly.join('')
- +(hit>.15&&land>0?`<path d="M${cx-96} 226L${cx-110} 220M${cx-94} 244H${cx-110}M${cx+92} 226L${cx+96} 224" stroke="${K}" stroke-width="3" stroke-linecap="round" opacity="${n2(hit)}"/>`:'')}];
+ +(hit>.15&&land>0?`<path d="M${cx-96} 226L${cx-110} 220M${cx-94} 244H${cx-110}M${cx+92} 226L${cx+96} 224" stroke="${K}" stroke-width="3" stroke-linecap="round" opacity="${n2(hit)}"/>`:'')},
+(t,x)=>{const px=192,s=.6,R=126,HX=284,HIT=6.25,post=213+128*(HIT-t),stop=HIT-(HX-(213-20))/128,at=t<stop?HX+3*wave(t,.8):HX-128*(t-stop),sway=7*wave(t,.8,.2);
+ const rail=`<path d="M24 ${R}H336" stroke="${K}" stroke-width="8"/><path d="M24 ${R}H336" stroke="#C7CBD6" stroke-width="3.500"/>`+[...Array(7)].map((_,i)=>rect(24+i*64-mod(t*128,64),R-5,5,10,'#8D93A6',1.5,1.8)).join('');
+ const leg=(X,c,w)=>X>-20&&X<360?rect(X-w/2,R,w,G-R,c,0,2.2):'',gate=X=>X>-20&&X<480?leg(X-104,W,8)+leg(X,W,8)+[0,1,2].map(i=>[X-104,X].map(a=>rect(a-4,R+30+i*36,8,16,'#E23B2E',0,2.2)).join('')).join('')+plate(X-112,R-14,120,25,'#E23B2E',5)+T(X-52,R+4.500,16,W,x.finish,{w:900,max:104}):'';
+ const hang=X=>g(X,R,`<path d="M-17 17L0 9L17 17M0 9V5Q7 3 6-3Q4-9-3-7" fill="none" stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`),tw=Math.min(74,wide(x.price,15,900)+16),tag=(X,Y,r)=>g(X,Y,`<path d="M0-10V4" stroke="${K}" stroke-width="2"/>`+plate(-tw/2,4,tw,23,GOLD,5)+T(0,21,15,K,x.price,{w:900,max:tw-12}),`rotate(${n2(r)})`);
+ // The first T-shirt drops at the finish, the next one is on the rail before the runner has slowed down.
+ const drop=clamp((t-HIT)/.32),next=HX+100*(1-ease((t-7)/.8))+3*wave(t,.8),worn=t>=HIT+.32&&t<9.05,off=clamp((t-9.05)/.75),up=ss((t-8.85)/.15)*(1-ss((t-9.3)/.2)),reach=(1-ss((t-HIT)/.2))+ss((t-7.35)/.35);
+ const full=X=>hang(X)+g(X,R,g(0,13,tee)+tag(4,64,-1.6*sway),`rotate(${n2(sway)})`),fall=clamp((t-HIT)/.45)**2;
+ const first=t<HIT?hang(at)+g(at,R,g(0,13,tee)+tag(4,64,-1.6*sway),`rotate(${n2(sway*(t<stop?1:1-ss((t-stop)/.3)))})`):t<8?hang(at)+(t<7.6?tag(at+4,R+64+44*fall,70*fall):''):'';
+ const u=t-HIT,rx=px+16-150*Math.max(0,u-.55),ry=204+70*Math.max(0,u-.55)**2;
+ const ribbon=u>0&&u<2?['#111','#E23B2E'].map((c,i)=>`<path d="M${n2(rx)} ${n2(ry)}${[1,2,3,4].map(k=>`Q${n2(rx-k*17+8)} ${n2(ry-6*k*.5+(k%2?-9:9)*wave(t,1.6,k*.1))} ${n2(rx-k*17)} ${n2(ry-2*k)}`).join('')}" fill="none" stroke="${c}" stroke-width="${i?5:9.500}" stroke-linecap="round" stroke-linejoin="round"/>`).join(''):post>px+14&&post<360?rect(post-8,199,16,10,'#E23B2E',3,2.2):'';
+ const lunge=5*wave(t,.8),near=[mix(108+lunge,168,up),mix(100+lunge,176,up)],far=[mix(-8+34*wave(t,1.2),160,up),mix(72+34*wave(t,1.2),172,up)];
+ const body=(X,Y,k,r)=>g(X,Y,g(0,-24,tee),`rotate(${n2(r)}) scale(${n2(k)})`);
+ return sky('#FFF1CC')+hills(t*36,'#8FD9CB',W)+road(t*128,'#9FD3C8')+[1,2,3,-1,-2,-3].map(i=>leg(post+i*320,'#C7CBD6',7)).join('')+rail+gate(post)+(t>7?full(next):'')
+ +man(px,s,t*1.2,{armMix:Math.max(reach,up),arms:[far,near],head:-7*reach*(1-up),wide:t>HIT-.1&&t<HIT+.75,print:worn?g(3,-32,star(0,0,9)):''},worn?{...me,shirt:TEE}:me)+ribbon+first
+ +(drop>0&&drop<1?body(mix(193,px+4,drop),mix(R+37,206,drop*drop),mix(1,.7,drop),9*drop):'')
+ +(off>0&&off<1?body(px+4-250*Math.max(0,off-.2)**1.3,206-62*ease(off/.4)+40*Math.max(0,off-.4)**2,.7+.35*ss(off/.4),9-260*Math.max(0,off-.2)):'')}];
 
 // col is the card, bg the page, zig the pattern, ink the text on the card.
 const skin=[null,
- {col:O,bg:'#DCC8F3',zig:'#CDB3EA'},{col:'#2F7DE1',bg:'#FFE08A',zig:'#FBD268'},{col:'#E8447A',bg:'#BFEBDD',zig:'#A6DFCD'},{col:'#0B8686',bg:'#F5D6C6',zig:'#EFC4AF'},{col:'#2F8F46',bg:'#F7E3A1',zig:'#F1D680'},{col:'#D93A2B',bg:'#BFE3F7',zig:'#A5D5F0'},{col:'#1F2A6B',bg:'#A9B8F5',zig:'#97A8EE'},{col:'#A2477F',bg:'#DCEB6B',zig:'#CBDD52'},{col:'#7E4630',bg:'#C9D8E6',zig:'#B6C9DB'},{col:'#3E8E41',bg:'#FFD0B0',zig:'#FBBF97'},{col:'#E0A400',bg:'#FFB489',zig:'#FFA474',ink:K},null,{col:'#6A4BD6',bg:'#FFC9C4',zig:'#F9B5AF'}];
+ {col:O,bg:'#DCC8F3',zig:'#CDB3EA'},{col:'#2F7DE1',bg:'#FFE08A',zig:'#FBD268'},{col:'#E8447A',bg:'#BFEBDD',zig:'#A6DFCD'},{col:'#0B8686',bg:'#F5D6C6',zig:'#EFC4AF'},{col:'#2F8F46',bg:'#F7E3A1',zig:'#F1D680'},{col:'#D93A2B',bg:'#BFE3F7',zig:'#A5D5F0'},{col:'#1F2A6B',bg:'#A9B8F5',zig:'#97A8EE'},{col:'#A2477F',bg:'#DCEB6B',zig:'#CBDD52'},{col:'#7E4630',bg:'#C9D8E6',zig:'#B6C9DB'},{col:'#3E8E41',bg:'#FFD0B0',zig:'#FBBF97'},{col:'#E0A400',bg:'#FFB489',zig:'#FFA474',ink:K},null,{col:'#6A4BD6',bg:'#FFC9C4',zig:'#F9B5AF'},{col:'#0A7EA4',bg:'#FFF0A0',zig:'#FBE27E'}];
 const zigzag=(c)=>`<g fill="none" stroke="${c}" stroke-width="7">${[14,40,66,560,586,612,638].map(y=>`<path d="M-10 ${y}${[...Array(40)].map((_,i)=>`l10 ${i%2?12:-12}`).join('')}"/>`).join('')}</g>`;
 const spark=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${n2(s)})"><path d="M0-10C1.5-3 3-1.5 10 0C3 1.5 1.5 3 0 10C-1.5 3-3 1.5-10 0C-3-1.5-1.5-3 0-10Z" fill="${W}" stroke="${K}" stroke-width="${n2(1.6/Math.max(.2,s))}"/></g>`;
 const SPARKS=[[26,92,1.3],[338,150,1.1],[330,300,.9],[22,340,1],[338,492,1.4],[180,104,.7]];
@@ -167,5 +186,5 @@ const card=(svg,i,lang)=>{const D=DeckText[lang],x=D.cards[i],uk=lang==='uk',id=
   top.innerHTML=over(i,t,x)+sticker(30,129,x.rare,t,4.4,out)+sparkle(t,4.6,out)+`<g opacity="${n2(l*out)}" transform="translate(0 ${n2(8*(1-l))})">${foot}</g>`}};
 // still is the moment for a picture. On card 6 the runner is behind the door at 8.
 // Card numbers are fixed names. order is how the deck is shown.
-return {card,look,still:i=>i===6?7.55:8,width:wide,kit:{T,rect,plate,zigzag,sparkle,sticker,man,wave,ss,me},order:[0,1,2,4,5,6,7,3,13,8,9,10,11],LOOP};
+return {card,look,still:i=>i===6?7.55:8,width:wide,kit:{T,rect,plate,zigzag,sparkle,sticker,man,wave,ss,me},order:[0,1,2,4,5,6,7,3,13,8,14,9,10,11],LOOP};
 })();
