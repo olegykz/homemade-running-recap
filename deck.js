@@ -128,5 +128,5 @@ const card=(svg,i,lang)=>{const D=DeckText[lang],x=D.cards[i],uk=lang==='uk',id=
  return t=>{const out=1-clamp((t-9.6)/.35),l=ease((t-6)/.5);win.innerHTML=scenes[i](t,x,uk);
   top.innerHTML=over(i,t,x)+sticker(30,129,x.rare,t,4.4,out)+sparkle(t,4.6,out)+`<g opacity="${n2(l*out)}" transform="translate(0 ${n2(8*(1-l))})">${foot}</g>`}};
 // Card numbers are fixed names. order is how the deck is shown.
-return {card,look,width:wide,kit:{T,rect,plate,zigzag,sparkle,sticker,man,wave,ss},order:[0,1,2,4,5,6,7,3,8,9,10,11],LOOP};
+return {card,look,width:wide,kit:{T,rect,plate,zigzag,sparkle,sticker,man,wave,ss,me},order:[0,1,2,4,5,6,7,3,8,9,10,11],LOOP};
 })();

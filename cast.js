@@ -30,7 +30,7 @@ const runner=(t,p,opt={})=>{const o={walk:0,still:0,lean:LEAN,head:0,armMix:opt.
 ${arm(t,A[0])}${leg(t,B,o.lean)}<path d="M-15 8L-13-14C-2-10 10-10 18-14L20 8L12 14L3 7L-6 14Z" fill="${t.shorts}"/>${leg(t,F,o.lean)}
 <path d="M-15 0L-15-10C-13-30-9-46-2-58C6-63 16-62 22-56C25-40 22-20 19-4C8 2-6 3-15 0Z" fill="${t.shirt}"/>
 ${arm(t,A[1],1)}
-<g transform="rotate(${o.head.toFixed(1)} 10 -66)">${t.long?`<path d="M-4-108C-24-114-42-${(104-w*.5).toFixed(1)}-48-${(62-w).toFixed(1)}C-44-${(56-w).toFixed(1)}-38-${(56-w).toFixed(1)}-35-${(62-w*.8).toFixed(1)}C-30-76-22-84-8-84Z" fill="${t.hair}"/>`:''}<path d="M-8-94C-9-120 12-127 27-121C40-116 42-104 40-97L48-86L39-84C39-70 26-66 12-69C0-72-7-81-8-94Z" fill="${t.skin}"/>
+<g transform="rotate(${o.head.toFixed(1)} 10 -66)">${t.long?`<path d="M-6-112C-20-124-36-122-44-${(108-w*.4).toFixed(1)}C-52-${(94-w*.8).toFixed(1)}-54-${(74-w).toFixed(1)}-${(46+w*.6).toFixed(1)}-${(52-w*1.4).toFixed(1)}C-38-${(62-w).toFixed(1)}-28-${(70-w*.6).toFixed(1)}-26-${(84-w*.3).toFixed(1)}C-24-94-16-98-6-98Z" fill="${t.hair}"/>`:''}<path d="M-8-94C-9-120 12-127 27-121C40-116 42-104 40-97L48-86L39-84C39-70 26-66 12-69C0-72-7-81-8-94Z" fill="${t.skin}"/>
 <path d="M-9-88C-16-114 4-133 26-126C35-123 39-117 40-110C28-114 14-113 8-108C8-100 4-90-3-82Z" fill="${t.hair}"/>
 <path d="M-12 -101C-20 -104 -26 ${(-104+w*.6).toFixed(1)} -33 ${(-101+w).toFixed(1)}M-12 -98C-20 -96 -24 ${(-93+v*.6).toFixed(1)} -30 ${(-89+v).toFixed(1)}" fill="none" stroke="${t.band}" stroke-width="5"/>
 <path d="M-12-104C4-114 24-118 41-111L41-102C24-108 6-105-11-94Z" fill="${t.band}"/>
