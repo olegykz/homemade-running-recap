@@ -1,0 +1,29 @@
+name: Card idea
+description: A habit that deserves a card
+title: "Card: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: habit
+    attributes:
+      label: The habit
+      description: What do runners do, and never admit? Laugh at habits, never at a body, looks or speed.
+    validations:
+      required: true
+  - type: input
+    id: number
+    attributes:
+      label: The number that proves it
+      description: Something from a watch or Strava, or one number that people can type in.
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: The picture
+      description: One gag that is funny without the text. What happens in 10 seconds?
+  - type: textarea
+    id: texts
+    attributes:
+      label: Texts, if you have them
+      description: Name, one line, sticker. In English, in Ukrainian or in both. Please use made-up numbers.

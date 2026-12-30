@@ -1,6 +1,7 @@
 // The back of the pack: the last card, with a QR code that leads to this builder.
 // A fork needs only its own addresses here. An empty count turns the counter off.
-window.Site={page:'https://olegykz.github.io/homemade-running-recap/',repo:'https://github.com/olegykz/homemade-running-recap',count:'https://olegykz.goatcounter.com'};
+// lang is the first language of the page: 'en', 'uk', or '' to follow the browser.
+window.Site={lang:'',page:'https://olegykz.github.io/homemade-running-recap/',repo:'https://github.com/olegykz/homemade-running-recap',count:'https://olegykz.goatcounter.com'};
 
 // A small QR encoder: bytes, error correction M, versions 1 to 6 (up to 106 bytes). Returns rows of 0 and 1.
 window.qr=text=>{

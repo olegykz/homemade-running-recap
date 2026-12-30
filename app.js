@@ -1,4 +1,4 @@
-// The form, the live deck and the saved draft. ?step=N&card=ID&lang=uk draws one card at N/30 seconds for a video renderer.
+// The form, the live deck and the saved draft. ?step=N&card=ID&lang=uk draws one card at N/30 seconds for a video renderer. &sample leaves the saved draft aside.
 {
 const $=i=>document.getElementById(i),KEY='homemade-recap-v1';
 const UI={
@@ -29,7 +29,7 @@ const LOOKS=[
 ['shirt','Shirt','Футболка',['#ffffff','#FFCF3F','#FF8FB1','#7CC4F5','#7ED08A','#3a3a46']],
 ['shoe','Shoes','Кросівки',['#ffffff','#FF3D6E','#FFCF3F','#2F7DE1','#5CCB7A','#2b2b33']],
 ['back','Back of the pack with a QR code to this page','Зворот пакетика з QR-кодом на цю сторінку',[0,1]]];
-const START={lang:/^uk/i.test(navigator.language)?'uk':'en',v:{...SAMPLE},look:{skin:'#F3BE98',hair:'#8f5a33',long:0,beard:0,shirt:'#ffffff',shoe:'#2F7DE1',fem:0,back:1}};
+const START={lang:['en','uk'].includes(Site.lang)?Site.lang:/^uk/i.test(navigator.language)?'uk':'en',v:{...SAMPLE},look:{skin:'#F3BE98',hair:'#8f5a33',long:0,beard:0,shirt:'#ffffff',shoe:'#2F7DE1',fem:0,back:1}};
 // A saved draft that is still the untouched sample also gets the sample values of newer fields.
 const clean=s=>s?.v&&Object.keys(s.v).every(k=>s.v[k]===SAMPLE[k])?clean({...s,v:null}):({lang:s?.lang==='uk'?'uk':s?.lang==='en'?'en':START.lang,v:Object.fromEntries(FIELDS.map(([id])=>[id,String((s?.v||START.v)[id]??'')])),
  off:Recap.CARDS.map(c=>c.id).filter(id=>s?.off?.includes?.(id)),look:Object.fromEntries(LOOKS.map(([id,,,o])=>[id,o.includes(s?.look?.[id])?s.look[id]:START.look[id]]))});
@@ -117,7 +117,7 @@ const load=async files=>{if(!files.length)return;const t=UI[S.lang],f=Recap.form
  for(const [id] of FIELDS)S.v[id]=show[id]??(S.v[id]===SAMPLE[id]&&id!=='paid'?'':S.v[id]);
  count();save();form();deal();say(t.found(r.found,r.year,f)+(r.v.p30?'':t.noSplits)+bad)};
 
-const boot=data=>{let kept=data?.v?data:null;if(!kept)try{kept=JSON.parse(localStorage.getItem(KEY))}catch{}
+const boot=data=>{const own=!query.has('sample');let kept=own&&data?.v?data:null;if(own&&!kept)try{kept=JSON.parse(localStorage.getItem(KEY))}catch{}
  S=clean(kept);if(query.get('lang'))S.lang=query.get('lang')==='uk'?'uk':'en';
  Recap.demo=Object.fromEntries(FIELDS.map(([id,kind,,,x])=>[id,parse(kind,x).n]));form();
  if(step!==null)document.body.className='video';

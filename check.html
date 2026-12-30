@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Check the cards</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;padding:24px;font:500 16px/1.5 system-ui,sans-serif;background:#1c1720;color:#fff}
+h1{font-size:26px;margin:0 0 8px}p{margin:0 0 16px;max-width:70ch}#result{font-weight:800;font-size:20px}
+ul{padding-left:20px}select{font:inherit;padding:6px 10px;margin:0 10px 16px 0}
+#frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}figure{margin:0}figcaption{font-size:14px}
+#frames iframe{width:100%;aspect-ratio:9/16;border:0;display:block}#page{position:fixed;left:-2000px;top:0;width:360px;height:640px;border:0}
+</style></head><body>
+<h1>Check the cards</h1><p>Every card is drawn with many sets of numbers, in both languages, for a man and a woman. It needs a local server.</p>
+<p id="result" role="status">Loading</p><ul id="list"></ul>
+<select id="card" aria-label="Card"></select><select id="lang" aria-label="Language"><option value="en">English</option><option value="uk">Українська</option></select>
+<div id="frames"></div><iframe id="page" title="Cards under test" src="index.html?step=0&amp;sample"></iframe>
+<script>
+// The page under test runs in a frame, so its own fields, fonts and scripts are used.
+const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),found=new Map;
+const say=(where,what)=>{const k=where+': '+what;found.set(k,(found.get(k)||0)+1)};
+const sets=demo=>{const keys=Object.keys(demo).filter(k=>!['name','year'].includes(k)),pace=['p30','pAfter'],none=Object.fromEntries(Object.keys(demo).map(k=>[k,null])),all=(name,f)=>[name,{...demo,...Object.fromEntries(keys.map(k=>[k,f(demo[k],k)]))}];
+ return [['sample',demo],['empty form',none],all('all zero',(n,k)=>pace.includes(k)?n:0),all('all one',(n,k)=>pace.includes(k)?n:1),all('ten times more',(n,k)=>pace.includes(k)?n:n*10),
+  ...keys.map(k=>['without '+k,{...demo,[k]:null}]),...keys.map(k=>['only '+k,{...none,[k]:demo[k]}])]};
+const test=async()=>{while(!$('page').contentDocument?.body?.dataset.ready)await wait(50);
+ const w=$('page').contentWindow,d=w.document,{Recap,Deck}=w,svg=d.createElementNS('http://www.w3.org/2000/svg','svg');d.body.append(svg);svg.style.cssText='position:fixed;inset:0;width:360px;height:640px';
+ $('card').replaceChildren(...Recap.CARDS.map(c=>new Option(c.id,c.id)));const want=new URLSearchParams(location.search).get('card');$('card').value=Recap.CARDS.some(c=>c.id===want)?want:Recap.CARDS[0].id;frames();
+ const list=sets(Recap.demo);let n=0,done=0;
+ for(const [name,v] of list){for(const lang of ['en','uk'])for(const fem of [0,1]){Deck.look({woman:fem,long:fem,shaved:!!fem});let on;
+   try{on=Recap.make({...v,back:1},lang,fem)}catch(e){say('texts',`${e.message} (${name}, ${lang})`);continue}
+   for(const c of on){const at=`${c.id}, ${lang}`,x=w.DeckText[lang].cards[c.scene];if(/[\u2013\u2014]/.test(JSON.stringify(x)))say(at,'a long dash in the texts');
+    try{const draw=(c.draw||Deck.card)(svg,c.scene,lang);
+     for(const t of [0,5,9.97,Deck.still(c.scene)]){draw(t);n++;const code=svg.outerHTML;const bad=/NaN|undefined|Infinity|\bnull\b/.exec(code);if(bad)say(at,`"${bad[0]}" in the picture (${name})`)}
+     const box=svg.getBoundingClientRect(),k=360/box.width;
+     for(const e of svg.querySelectorAll('text')){const size=+e.getAttribute('font-size'),r=e.getBoundingClientRect();if(size<12.99)say(at,`text of ${size} units, "${e.textContent}" (${name})`);
+      if(!e.closest('[clip-path]')&&((r.left-box.left)*k<4||(r.right-box.left)*k>356))say(at,`text leaves the card, "${e.textContent}" (${name})`)}
+    }catch(e){say(at,`${e.message} (${name})`)}}}
+  $('result').textContent=`Checking, ${Math.round(++done/list.length*100)}%`;await wait(0)}
+ for(const c of Recap.CARDS)if(!Recap.make({...Recap.demo,back:1},'en',0).includes(c))say(c.id,'the sample numbers do not show this card');
+ const lines=[...found];$('result').textContent=lines.length?`Problems: ${lines.length}`:`No problems. ${n} pictures checked.`;$('list').replaceChildren(...lines.map(([s,k])=>Object.assign(document.createElement('li'),{textContent:k>1?`${s} x${k}`:s})))};
+const frames=()=>{$('frames').replaceChildren(...[0,1.25,2.5,3.75,5,6.25,7.5,8,8.75,9.97].map(t=>{const f=document.createElement('figure');f.innerHTML=`<iframe loading="lazy" title="${t} s" src="index.html?step=${t*30}&card=${$('card').value}&lang=${$('lang').value}&sample"></iframe><figcaption>${t} s${t===8?', the picture':''}</figcaption>`;return f}))};
+$('card').onchange=$('lang').onchange=frames;
+test().catch(e=>{$('result').textContent='The check did not run: '+e.message});
+</script></body></html>

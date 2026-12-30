@@ -46,13 +46,41 @@ python3 -m http.server 8000
 | `save.js` | Saving PNG and MP4. Needs a browser with WebCodecs and H.264 |
 | `app.js` | The form and the preview |
 
-To add a card, draw a scene in `deck.js` and add an entry to `CARDS` in `texts.js`.
-A scene is a function of time over a 10 second loop.
-
-In a fork, change the addresses at the top of `back.js`. The QR code follows them.
-Set `count` to your own GoatCounter address, or to an empty string to turn the counter off.
+To add a card or send an idea, see [CONTRIBUTING.md](CONTRIBUTING.md). The details, also for coding agents, are in
+[AGENTS.md](AGENTS.md). `check.html` draws every card with many sets of numbers and lists problems.
 
 `index.html?step=N&card=night&lang=uk` draws one frame, N/30 seconds into the loop. It is meant for making videos.
+Add `&sample` to use the sample numbers and leave your own draft aside.
+
+## Your own copy on GitHub Pages
+
+It is free and needs no tools. Everything happens on the GitHub site.
+
+1. Press **Fork** at the top of this repo.
+2. In your fork open `back.js`, press the pencil and change the line with `window.Site`:
+
+   ```js
+   window.Site={lang:'',page:'https://YOUR-NAME.github.io/homemade-running-recap/',repo:'https://github.com/YOUR-NAME/homemade-running-recap',count:''};
+   ```
+
+   | Setting | What it does |
+   |---|---|
+   | `lang` | Optional. The first language of the page: `'en'` or `'uk'`. Empty follows the browser of the visitor |
+   | `page` | The address of your page, with `/` at the end. The QR code leads there |
+   | `repo` | The link to the code |
+   | `count` | Your own [GoatCounter](https://www.goatcounter.com) address. Empty turns the counter off |
+
+3. Open **Settings**, then **Pages**. Under **Build and deployment** choose **Deploy from a branch**, then `main` and `/ (root)`,
+   and press **Save**.
+4. Wait a minute or two and open `https://YOUR-NAME.github.io/homemade-running-recap/`.
+
+If you rename the repo, the last part of the address changes too. Update `page` and `repo`.
+For the picture that shows up when people share your link, change `og:image` in `index.html` in the same way.
+
+A visitor can always switch the language, and the page remembers it. To send a link in one language, add `?lang=en` or `?lang=uk`.
+
+To use the counter, sign up at GoatCounter, put your address into `count`, and turn on
+"Allow adding visitor counts on your website" in its settings.
 
 ## Jokes
 
