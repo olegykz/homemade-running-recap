@@ -194,7 +194,7 @@ const card=(svg,i,lang)=>{const D=DeckText[lang],x=D.cards[i],uk=lang==='uk',id=
  const win=svg.querySelector('[clip-path]'),top=svg.lastElementChild,foot=lines(180,522,17,K,x.foot,328,14.5,16);
  return t=>{const out=1-clamp((t-9.6)/.35),l=ease((t-6)/.5);win.innerHTML=scenes[i](t,x,uk);
   top.innerHTML=over(i,t,x)+sticker(30,129,x.rare,t,4.4,out)+sparkle(t,4.6,out)+`<g opacity="${n2(l*out)}" transform="translate(0 ${n2(8*(1-l))})">${foot}</g>`}};
-// still is the moment for a picture. On card 6 the runner is behind the door at 8.
+// still is the moment for a picture. On card 6 the runner is behind the door at 8, on card 9 the wall is already down.
 // Card numbers are fixed names. order is how the deck is shown.
-return {card,look,still:i=>i===6?7.55:8,width:wide,kit:{T,rect,plate,zigzag,sparkle,sticker,man,wave,ss,me},order:[0,1,2,4,5,6,7,3,13,8,15,14,9,10,11],LOOP};
+return {card,look,still:i=>({6:7.55,9:6.5}[i]??8),width:wide,kit:{T,rect,plate,zigzag,sparkle,sticker,man,wave,ss,me},order:[0,1,2,4,5,6,7,3,13,8,15,14,9,10,11],LOOP};
 })();

@@ -15,7 +15,7 @@ ul{padding-left:20px}select{font:inherit;padding:6px 10px;margin:0 10px 16px 0}
 // The page under test runs in a frame, so its own fields, fonts and scripts are used.
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),found=new Map;
 const say=(where,what)=>{const k=where+': '+what;found.set(k,(found.get(k)||0)+1)};
-const sets=demo=>{const keys=Object.keys(demo).filter(k=>!['name','year'].includes(k)),pace=['p30','pAfter'],none=Object.fromEntries(Object.keys(demo).map(k=>[k,null])),all=(name,f)=>[name,{...demo,...Object.fromEntries(keys.map(k=>[k,f(demo[k],k)]))}];
+const sets=demo=>{const keys=Object.keys(demo).filter(k=>!['name','year'].includes(k)),pace=['p30','pAfter','marathon'],none=Object.fromEntries(Object.keys(demo).map(k=>[k,null])),all=(name,f)=>[name,{...demo,...Object.fromEntries(keys.map(k=>[k,f(demo[k],k)]))}];
  return [['sample',demo],['empty form',none],all('all zero',(n,k)=>pace.includes(k)?n:0),all('all one',(n,k)=>pace.includes(k)?n:1),all('ten times more',(n,k)=>pace.includes(k)?n:n*10),
   ...keys.map(k=>['without '+k,{...demo,[k]:null}]),...keys.map(k=>['only '+k,{...none,[k]:demo[k]}])]};
 const test=async()=>{while(!$('page').contentDocument?.body?.dataset.ready)await wait(50);

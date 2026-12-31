@@ -14,6 +14,7 @@ const formats=(lang,fem)=>{
   count:(n,forms)=>f.num(n)+NB+f.word(n,forms),
   m:n=>`${f.num(n)}${NB}${uk?'м':'m'}`,
   pace:s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`,
+  time:s=>`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}`,
   // Ukrainian persona names have two forms.
   g:(m,w)=>fem?w:m};
  return f};
@@ -112,11 +113,11 @@ const CARDS=[
   finish:'ФІНІШ',price:v.km>0?f.km(round(v.km/v.tees)):'1 забіг',rows:[['Футболок',f.num(v.tees)],['Доставка','самовивіз'],v.km>0?[v.tees>1?'Ціна однієї':'Ціна',f.km(round(v.km/v.tees)),'з тренуваннями']:['Примірочна','на фініші','без дзеркала']]})},
 
 {id:'wall',scene:9,ask:'p30',has:v=>v.p30>0&&v.pAfter>0,
- en:(v,f)=>({...broke(v)?{name:'The Wall Breaker',line:'Leaned on the wall at km 30. It fell over.',rare:['MYTHICAL','few have seen one'],foot:'The pigeon is looking for a new home.'}
-   :{name:'The Wall Inspector',line:'Checked the wall at km 30. Still there.',rare:['RARE','once a year is enough'],foot:`Time spent on inspection: ${Math.floor(extra(v)/60)} min ${extra(v)%60} s.`},
+ en:(v,f)=>({...broke(v)?{name:'The Wall Breaker',line:'Leaned on the wall at km 30. It fell over.',rare:['MARATHON',v.marathon>0?`finished in ${f.time(v.marathon)}`:'few see the wall fall'],foot:'The pigeon is looking for a new home.'}
+   :{name:'The Wall Inspector',line:'Checked the wall at km 30. Still there.',rare:['MARATHON',v.marathon>0?`finished in ${f.time(v.marathon)}`:'once a year is enough'],foot:`The wall cost me ${Math.floor(extra(v)/60)} min ${extra(v)%60} s.`},
   rows:[['Pace to km 30',f.pace(v.p30)],['Pace after',f.pace(v.pAfter)],v.longest>0&&['Longest training run',f.km(v.longest),v.longest<35?'the rest was optimism':'no excuses left']]}),
- uk:(v,f)=>({...broke(v)?{name:f.g('Руйнівник стіни','Руйнівниця стіни'),line:'Стіна на 30-му км. Була.',rare:[f.g('МІФІЧНИЙ','МІФІЧНА'),'мало хто бачив'],foot:'Голуб шукає нове житло.'}
-   :{name:f.g('Інспектор стіни','Інспекторка стіни'),line:'Стіна на 30-му км. Перевірено, стоїть.',rare:[f.g('РІДКІСНИЙ','РІДКІСНА'),'раз на рік досить'],foot:`На огляд стіни пішло ${Math.floor(extra(v)/60)} хв ${extra(v)%60} с.`},
+ uk:(v,f)=>({...broke(v)?{name:f.g('Руйнівник стіни','Руйнівниця стіни'),line:'Стіна на 30-му км. Була.',rare:['МАРАФОН',v.marathon>0?`фініш за ${f.time(v.marathon)}`:'мало хто таке бачив'],foot:'Голуб шукає нове житло.'}
+   :{name:f.g('Інспектор стіни','Інспекторка стіни'),line:'Стіна на 30-му км. Перевірено, стоїть.',rare:['МАРАФОН',v.marathon>0?`фініш за ${f.time(v.marathon)}`:'раз на рік досить'],foot:`Стіна коштувала мені ${Math.floor(extra(v)/60)} хв ${extra(v)%60} с.`},
   rows:[['Темп до 30-го',f.pace(v.p30)],['Темп після',f.pace(v.pAfter)],v.longest>0&&['Найдовше тренування',f.km(v.longest),v.longest<35?'решта на оптимізмі':'відмовок немає']]})},
 
 {id:'snail',scene:10,ask:'km',has:v=>v.km>0,

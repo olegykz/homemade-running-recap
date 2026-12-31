@@ -48,7 +48,7 @@ They load as global scripts in the order given at the end of `index.html`.
 ['coffee','num','Runs that ended at a cafe','Забігів, що скінчились у кав’ярні','14']
 ```
 
-It is `[id, kind, English label, Ukrainian label, made-up sample]`. Kinds: `num`, `pace` (`5:20`), `year`, `text`.
+It is `[id, kind, English label, Ukrainian label, made-up sample]`. Kinds: `num`, `pace` (`5:20`), `time` (`3:59`), `year`, `text`.
 In `values` add the id to the list of whole numbers if it is a count. If it cannot be more than another field, add the pair
 to the next list. If files have the number, fill it in `sum` in `read.js` under the same id.
 
@@ -80,7 +80,7 @@ card should appear in `order`.
 - `rows` has up to three plates: two halves, then a wide one as `[label, value, side note]`. A falsy row is left out.
 - `rare` is the sticker: a big word and a small line. `foot` is the line under the card.
 - Any other key goes to the scene as `x`, for example the text on a sign.
-- `f.num`, `f.km`, `f.m`, `f.pace` format numbers. `f.count(n, forms)` adds the word: two forms in English,
+- `f.num`, `f.km`, `f.m`, `f.pace`, `f.time` format numbers. `f.count(n, forms)` adds the word: two forms in English,
   four in Ukrainian (`['забіг','забіги','забігів','забігу']`). `f.g(man, woman)` picks the Ukrainian form for the chosen runner.
 
 **4. The form.** If the card uses more fields than `ask`, add them to the map in the `focusin` listener in `app.js`,

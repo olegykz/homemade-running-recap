@@ -58,7 +58,7 @@ const fit=u=>{
   p+=f.size}
  if(!got||S.t===null)return [];
  const a={start:new Date((S.t+631065600)*1000),run:S.sport===1,lift:S.sport===10||S.sub===20,km:S.km,sec:S.sec,hr:S.hr,up:S.up};
- if(a.run&&a.km>=42&&a.km<44&&at30&&tail[1]>at30[1]){a.p30=(at30[0]-first)/at30[1];a.pAfter=(tail[0]-at30[0])/(tail[1]-at30[1])}
+ if(a.run&&a.km>=42&&a.km<44&&at30&&tail[1]>at30[1]){a.p30=(at30[0]-first)/at30[1];a.pAfter=(tail[0]-at30[0])/(tail[1]-at30[1]);a.marathon=tail[0]-first}
  if(a.run&&track.length>1)a.track=track.filter((_,i)=>i%20===0||i===track.length-1);
  // A walk at 5.00: under 70% of the usual speed right after it, and still running just before.
  if(a.run&&a.km>=9.9&&pts.length>1){const run=speed(pts,1000,4900);a.walk5=run>1.5&&speed(pts,4900,5000)>run*.7&&speed(pts,5060,5100)<run*.7}
@@ -81,14 +81,14 @@ const sum=(all,want)=>{
  const ups=runs.filter(a=>a.up>=0),gps=runs.filter(a=>a.track).sort((a,b)=>a.start-b.start),way=home(gps),tens=runs.filter(a=>a.km>=10&&a.km<10.05);
  return {found:runs.length,year,v:{year,runs:runs.length,km:r1(tot(runs,'km')),hours:r1(tot(runs,'sec')/3600),...prev?{prevKm:r1(prev)}:{},...beat.length?{hr:Math.round(beat.reduce((s,a)=>s+a.hr*a.sec,0)/tot(beat,'sec'))}:{},
   after19:hour(h=>h>=19),noon:hour(h=>h<12),tens:tens.length,...tens.some(a=>a.walk5!==undefined)?{walks5:tens.filter(a=>a.walk5).length}:{},...gps.length?{gap:r1(way.gap),far:r1(way.far)}:{},nines:at('km',k=>k>=9.9&&k<10),...ups.some(a=>a.up>=.5)?{climb:Math.round(tot(ups,'up')),climbTop:Math.round(Math.max(...ups.map(a=>a.up))),climbs:ups.filter(a=>a.up>=.5).length}:{},strength:of(year).filter(a=>a.lift).length,...runs.length?chain(runs):{},
-  ...race?{p30:race.p30,pAfter:race.pAfter}:{},...train.length?{longest:r1(Math.max(...train.map(a=>a.km)))}:{}}}};
+  ...race?{p30:race.p30,pAfter:race.pAfter,marathon:race.marathon}:{},...train.length?{longest:r1(Math.max(...train.map(a=>a.km)))}:{}}}};
 
 const one=async(name,u)=>{if(/\.gz$/i.test(name)){u=await inflate(u,'gzip');name=name.slice(0,-3)}
  if(/\.csv$/i.test(name))return csv(new TextDecoder().decode(u));if(/\.fit$/i.test(name))return fit(u);throw Error('type')};
 // A Strava archive has the list in activities.csv and the recordings beside it. The runs of the year get details from their FIT files.
 const strava=async(list,sheet,want,step)=>{const rows=await one('activities.csv',await sheet.get()),dir=sheet.name.slice(0,-14);if(!rows.length)return rows;
  const year=yearOf(rows,want),todo=rows.filter(a=>a.run&&a.start.getFullYear()===year&&/\.fit(\.gz)?$/i.test(a.file)),by=new Map(list.map(f=>[f.name,f]));
- for(const a of todo){const f=by.get(dir+a.file);if(f)await step(async()=>{const [x]=await one(f.name,await f.get());if(x)for(const k of ['p30','pAfter','walk5','track'])if(x[k]!==undefined)a[k]=x[k]},todo.length)}
+ for(const a of todo){const f=by.get(dir+a.file);if(f)await step(async()=>{const [x]=await one(f.name,await f.get());if(x)for(const k of ['p30','pAfter','marathon','walk5','track'])if(x[k]!==undefined)a[k]=x[k]},todo.length)}
  return rows};
 const read=async(files,want,tick=()=>{})=>{const all=[];let bad=0,done=0;
  const step=async(work,total)=>{try{await work()}catch{bad++}if(++done%20===0||done===total){tick(done,total);await new Promise(r=>setTimeout(r))}};
