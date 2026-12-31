@@ -1,4 +1,4 @@
-// Saves cards as PNG or MP4, 1080 x 1920, all in the browser. Every frame is drawn on its own, so a slow computer drops nothing.
+// Saves cards as PNG or MP4, 1080 x 1920, and the poster as one big PNG, all in the browser. Every frame is drawn on its own, so a slow computer drops nothing.
 window.Saver=(()=>{
 const W=1080,H=1920,FPS=30;
 // An SVG inside an image cannot see the fonts of the page, so the parts of the font that the cards use travel inside it.
@@ -12,16 +12,18 @@ const font=async text=>{const css=await(await get(document.querySelector('link[h
   (out[url]??={range,data:await fonts[url],w:[]}).w.push(+weight)}
  return Object.values(out).map(f=>`@font-face{font-family:Onest;font-weight:${Math.min(...f.w)} ${Math.max(...f.w)};src:url(${f.data});unicode-range:${f.range}}`).join('')+'text{font-family:Onest,sans-serif}'};
 
-const picture=async(svg,css)=>{svg.setAttribute('width',W);svg.setAttribute('height',H);const xml=new XMLSerializer().serializeToString(svg).replace(/>/,`><style>${css}</style>`);
+const picture=async(svg,css,w=W,h=H)=>{svg.setAttribute('width',w);svg.setAttribute('height',h);const xml=new XMLSerializer().serializeToString(svg).replace(/>/,`><style>${css}</style>`);
  const url=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'})),img=new Image();img.src=url;try{await img.decode()}finally{URL.revokeObjectURL(url)}return img};
-const canvas=()=>{const c=Object.assign(document.createElement('canvas'),{width:W,height:H});return [c,c.getContext('2d',{alpha:false})]};
+const canvas=(w=W,h=H)=>{const c=Object.assign(document.createElement('canvas'),{width:w,height:h});return [c,c.getContext('2d',{alpha:false})]};
 // cards: [{make,scene}]. A card is built again on its own SVG, apart from the one on the screen.
 const build=(cards,lang)=>cards.map(c=>{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');return {svg,draw:c.make(svg,c.scene,lang)}});
 const words=set=>set.map(c=>[0,3,5,8].map(t=>{c.draw(t);return c.svg.textContent}).join('')).join('')+'0123456789.,:%';
 
-const png=async(card,lang,t)=>{const set=build([card],lang),css=await font(words(set));set[0].draw(t);const [c,x]=canvas();
+const png=async(card,lang,t)=>{const set=build([card],lang),css=await font(words(set));set[0].draw(t);
+ // An iPhone cannot draw a canvas above 16.7 million pixels, so a tall poster gets a smaller scale.
+ const [vw,vh]=set[0].svg.getAttribute('viewBox').split(' ').slice(2).map(Number),k=Math.min(3,Math.sqrt(16e6/vw/vh)),w=Math.round(vw*k),h=Math.round(vh*k),[c,x]=canvas(w,h);
  // Safari paints the first image before its fonts are ready.
- x.drawImage(await picture(set[0].svg,css),0,0,W,H);await new Promise(r=>setTimeout(r,150));x.drawImage(await picture(set[0].svg,css),0,0,W,H);
+ x.drawImage(await picture(set[0].svg,css,w,h),0,0,w,h);await new Promise(r=>setTimeout(r,150));x.drawImage(await picture(set[0].svg,css,w,h),0,0,w,h);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('no picture')),'image/png'))};
 
 const config=async()=>{if(!window.VideoEncoder)return null;for(const codec of ['avc1.640028','avc1.4D0028','avc1.42E028']){const c={codec,width:W,height:H,framerate:FPS,bitrate:6e6,avc:{format:'avc'}};

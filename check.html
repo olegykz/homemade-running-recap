@@ -30,7 +30,13 @@ const test=async()=>{while(!$('page').contentDocument?.body?.dataset.ready)await
      const box=svg.getBoundingClientRect(),k=360/box.width;
      for(const e of svg.querySelectorAll('text')){const size=+e.getAttribute('font-size'),r=e.getBoundingClientRect();if(size<12.99)say(at,`text of ${size} units, "${e.textContent}" (${name})`);
       if(!e.closest('[clip-path]')&&((r.left-box.left)*k<4||(r.right-box.left)*k>356))say(at,`text leaves the card, "${e.textContent}" (${name})`)}
-    }catch(e){say(at,`${e.message} (${name})`)}}}
+    }catch(e){say(at,`${e.message} (${name})`)}}
+   // The poster with all cards of this set, and with every smaller number of cards for the sample.
+   if(!fem)for(let k=name==='sample'?0:on.length;k<=on.length;k++){const at=`poster, ${lang}`,where=`${name}, ${k} cards`;try{w.Poster.card(on.slice(0,k).map(c=>({id:c.id,scene:c.scene,make:c.draw||Deck.card})),{...v,back:1}).make(svg,0,lang);n++;
+     const bad=/NaN|undefined|Infinity|\bnull\b/.exec(svg.outerHTML);if(bad)say(at,`"${bad[0]}" in the picture (${where})`);
+     const box=svg.getBoundingClientRect(),[,,W,H]=svg.getAttribute('viewBox').split(' '),z=Math.min(box.width/W,box.height/H),l=box.left+(box.width-W*z)/2,top=box.top+(box.height-H*z)/2;
+     for(const e of svg.querySelectorAll('text')){if(e.closest('[clip-path]'))continue;const r=e.getBoundingClientRect();if(r.left<l||r.right>l+W*z||r.top<top||r.bottom>top+H*z)say(at,`text leaves the poster, "${e.textContent}" (${where})`)}
+    }catch(e){say(at,`${e.message} (${where})`)}}}
   $('result').textContent=`Checking, ${Math.round(++done/list.length*100)}%`;await wait(0)}
  for(const c of Recap.CARDS)if(!Recap.make({...Recap.demo,back:1},'en',0).includes(c))say(c.id,'the sample numbers do not show this card');
  const lines=[...found];$('result').textContent=lines.length?`Problems: ${lines.length}`:`No problems. ${n} pictures checked.`;$('list').replaceChildren(...lines.map(([s,k])=>Object.assign(document.createElement('li'),{textContent:k>1?`${s} x${k}`:s})))};

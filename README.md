@@ -12,7 +12,8 @@ Put in your running year and get a deck of animated cards that makes fun of it. 
 - The jokes follow the numbers. Pay for Strava and The Freeloader becomes The Sponsor.
 - Pick a man or a woman, then skin, hair, beard, shirt and shoes. In Ukrainian the card names follow the choice.
 - Save a card as a picture or a 10 second MP4, or the whole deck as one video. All are 1080 x 1920, ready for Stories and Reels.
-- Leave out the cards you do not want in the deck video.
+- Save the whole recap as one big picture: the pack, the totals, the QR code and all cards, in the language of the page.
+- Leave out the cards you do not want in the deck video and the big picture.
 - Fill the form from a Strava archive, `activities.csv`, FIT files or a zip of FIT files.
 
 ## Your data
@@ -42,6 +43,7 @@ python3 -m http.server 8000
 | `deck.js` | The scenes and the card frame |
 | `cast.js` | The runner and the snail |
 | `back.js` | The back of the pack, the QR code, and the addresses of the page and the repo |
+| `poster.js` | The whole recap in one picture |
 | `read.js` | Reading CSV, FIT and zip files |
 | `save.js` | Saving PNG and MP4. Needs a browser with WebCodecs and H.264 |
 | `app.js` | The form and the preview |

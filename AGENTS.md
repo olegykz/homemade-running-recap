@@ -24,7 +24,8 @@ People also find this file useful. The short version for them is `CONTRIBUTING.m
 | `read.js` | Year totals from Strava CSV, FIT and zip |
 | `save.js` | PNG and MP4 |
 | `back.js` | `Site`: addresses, counter, first language. The QR code |
-| `check.html` | Draws every card with many sets of numbers and lists problems |
+| `poster.js` | `Poster.card`: all cards in one picture, with totals and a title in both languages |
+| `check.html` | Draws every card and the poster with many sets of numbers and lists problems |
 
 They load as global scripts in the order given at the end of `index.html`.
 
@@ -104,6 +105,9 @@ A scene gets `t` from 0 to 10 seconds and returns SVG text. Same `t`, same pictu
 
 Helpers in `deck.js`: `sky`, `hills`, `road`, `tree`, `house`, `shape`, `rect`, `plate`, `T`, `g`, and for time `ss` (smooth step),
 `ease`, `back2` (a small overshoot), `wave`, `mod`, `track` (adds up a changing speed).
+
+The poster uses the same picture at `still`. It cuts off the page of the card, which is the first full `rect` and the pattern right
+after it. Keep these two first in every card.
 
 ## The runner
 
